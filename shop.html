@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://xlrwvbitiohlgsiizrrh.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script>(function(){var t;try{t=localStorage.getItem("believe-theme")}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.dataset.theme=t})()</script>
@@ -14,6 +16,8 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="shop">
+<a class="skip" href="#main">Skip to content</a>
+<div class="topbar" id="topbar"></div>
 <div class="promo" id="promo" hidden><a id="promoT" href="deals.html"></a><span class="promo-c" id="promoC"></span><button id="promoX" aria-label="Dismiss this message">×</button></div>
 <nav><div class="wrap">
   <a class="brand" href="index.html"><img alt="" src="favicon.svg"><span>BELIEVE Pharmacy</span></a>
@@ -24,13 +28,14 @@
   <button class="cartbtn menu" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span aria-hidden="true">&#9776;</span><span class="sr">Menu</span></button>
 </div></nav>
 
-<main>
+<main id="main" tabindex="-1">
 <section id="shop"><div class="wrap">
   <h1 class="pt">Shop health essentials.</h1>
   <p class="sub">Cosmetics, supplements and medical supplies, ready to order.</p>
   <p class="note" style="text-align:center;margin:-22px auto 28px;max-width:52ch">Prescription medicines are dispensed only against a valid prescription. <a href="prescriptions.html" style="color:var(--p)">Upload yours here</a> and our pharmacist will contact you.</p>
   <div class="tools"><input id="q" type="search" placeholder="Search products" aria-label="Search products"></div>
-  <div class="chips" id="chips" style="margin-bottom:28px"></div>
+  <div class="chips" id="chips" style="margin-bottom:10px"></div>
+  <div class="chips" id="budgets" style="margin-bottom:28px" aria-label="Filter by price"></div>
   <div class="grid" id="grid"></div>
 </div></section>
 </main>

@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://xlrwvbitiohlgsiizrrh.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script>(function(){var t;try{t=localStorage.getItem("believe-theme")}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.dataset.theme=t})()</script>
@@ -11,9 +13,79 @@
 <meta name="description" content="Order health products, send your prescription and talk to a pharmacist. BELIEVE Pharmacy, Gulu, Uganda.">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" href="favicon.png">
+<link rel="canonical" href="https://believepharmacy.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="BELIEVE Pharmacy">
+<meta property="og:title" content="BELIEVE Pharmacy · Gulu, Uganda">
+<meta property="og:description" content="Order health and beauty products, send your prescription and talk to a pharmacist. BELIEVE Pharmacy, Olya Road and Acholi Road, Gulu.">
+<meta property="og:url" content="https://believepharmacy.vercel.app/">
+<meta property="og:image" content="https://believepharmacy.vercel.app/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="BELIEVE Pharmacy: care you can believe in">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="BELIEVE Pharmacy · Gulu, Uganda">
+<meta name="twitter:description" content="Order health and beauty products, send your prescription and talk to a pharmacist. BELIEVE Pharmacy, Olya Road and Acholi Road, Gulu.">
+<meta name="twitter:image" content="https://believepharmacy.vercel.app/share.jpg">
+<!-- Business details for Google. When your opening hours are final, add "openingHoursSpecification" to each branch below. -->
+<script type="application/ld+json">{
+ "@context": "https://schema.org",
+ "@graph": [
+  {
+   "@type": "Pharmacy",
+   "@id": "https://believepharmacy.vercel.app/#olya-road",
+   "name": "BELIEVE Pharmacy - Olya Road",
+   "url": "https://believepharmacy.vercel.app/",
+   "image": "https://believepharmacy.vercel.app/share.jpg",
+   "telephone": "+256393001498",
+   "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Plot 26, Olya Road, Pece-Laroo",
+    "addressLocality": "Gulu City",
+    "addressCountry": "UG"
+   },
+   "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 2.770177,
+    "longitude": 32.301311
+   },
+   "sameAs": [
+    "https://www.instagram.com/believe_pharmacy/",
+    "https://www.facebook.com/p/Believe-Pharmacy-61576803967532/",
+    "https://www.tiktok.com/@believe.pharmacy1"
+   ]
+  },
+  {
+   "@type": "Pharmacy",
+   "@id": "https://believepharmacy.vercel.app/#acholi-road",
+   "name": "BELIEVE Pharmacy - Acholi Road",
+   "url": "https://believepharmacy.vercel.app/",
+   "image": "https://believepharmacy.vercel.app/share.jpg",
+   "telephone": "+256393003737",
+   "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Plot 5, Acholi Road, Bus Park",
+    "addressLocality": "Gulu City",
+    "addressCountry": "UG"
+   },
+   "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": 2.7695191,
+    "longitude": 32.2992171
+   },
+   "sameAs": [
+    "https://www.instagram.com/believe_pharmacy/",
+    "https://www.facebook.com/p/Believe-Pharmacy-61576803967532/",
+    "https://www.tiktok.com/@believe.pharmacy1"
+   ]
+  }
+ ]
+}</script>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="home">
+<a class="skip" href="#main">Skip to content</a>
+<div class="topbar" id="topbar"></div>
 <div class="promo" id="promo" hidden><a id="promoT" href="deals.html"></a><span class="promo-c" id="promoC"></span><button id="promoX" aria-label="Dismiss this message">×</button></div>
 <nav><div class="wrap">
   <a class="brand" href="index.html"><img alt="" src="favicon.svg"><span>BELIEVE Pharmacy</span></a>
@@ -24,7 +96,7 @@
   <button class="cartbtn menu" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span aria-hidden="true">&#9776;</span><span class="sr">Menu</span></button>
 </div></nav>
 
-<main>
+<main id="main" tabindex="-1">
 <header class="hero" id="top"><div class="wrap wl">
   <div class="wl-copy">
     <img class="logo" src="logo.svg" alt="BELIEVE Pharmacy logo">
@@ -63,6 +135,14 @@
     <a class="tile" href="shop.html?cat=Cosmetics"><h3>Cosmetics</h3><p>Skin, body and baby care.</p><span class="btn sm">Browse</span></a>
     <a class="tile" href="shop.html?cat=Supplements"><h3>Supplements</h3><p>Vitamins and everyday wellness.</p><span class="btn sm">Browse</span></a>
     <a class="tile" href="shop.html?cat=Medical%20supplies"><h3>Medical supplies</h3><p>Monitors, test kits and first aid.</p><span class="btn sm">Browse</span></a>
+  </div>
+</div></section>
+<section class="alt"><div class="wrap">
+  <h2>Shop by budget.</h2><p class="sub">Good picks at every price.</p>
+  <div class="tiles">
+    <a class="tile" href="shop.html?max=10000"><h3>Under UGX 10,000</h3><p>Small everyday essentials.</p><span class="btn sm">Shop now</span></a>
+    <a class="tile" href="shop.html?max=30000"><h3>Under UGX 30,000</h3><p>Great value for everyday care.</p><span class="btn sm">Shop now</span></a>
+    <a class="tile" href="shop.html?max=100000"><h3>Under UGX 100,000</h3><p>Bigger health essentials.</p><span class="btn sm">Shop now</span></a>
   </div>
 </div></section>
 <section class="dark story" id="why"><div class="wrap story-grid">

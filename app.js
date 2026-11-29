@@ -55,12 +55,19 @@ function markSeen(img){img.classList.add("loaded");const u=img.currentSrc||img.s
 let gridVer=0,gridBuilt=-1;
 let prodsReady=false,prodsTried=false;
 let waProduct=null;
+const BUDGETS=[["Any price",0,0],["Under UGX 10,000",0,10000],["Under UGX 30,000",0,30000],["Under UGX 100,000",0,100000],["Over UGX 100,000",100000,0]];
+let budget=0;
+(function(){const sp=new URLSearchParams(location.search),mn=+sp.get("min")||0,mx=+sp.get("max")||0;if(mn||mx){const i=BUDGETS.findIndex(b=>b[1]===mn&&b[2]===mx);if(i>0)budget=i}})();
+const inBudget=p=>{if(!budget)return true;const mn=BUDGETS[budget][1],mx=BUDGETS[budget][2];return p.p>0&&p.p>=mn&&(!mx||p.p<=mx)};
 const WA_Q=[["I would like to place an order","Hello BELIEVE Pharmacy, I would like to place an order."],["Is a product in stock?","Hello, I would like to check if a product is in stock: "],["Do you deliver to my area?","Hello, do you deliver to my area? I am in "],["Opening hours and branches","Hello, what are your opening hours and where are your branches?"],["I have a question for the pharmacist","Hello, I have a question for the pharmacist."]];
 const SKEL=Array(8).fill('<div class="card sk"><div class="ph"></div><div class="b"><span class="sl" style="width:40%"></span><span class="sl" style="width:85%"></span><span class="sl" style="width:50%"></span></div></div>').join("");
 const prod=i=>P.find(x=>String(x.id)===String(i));
+function buildBudgets(){
+  $("#budgets").innerHTML=BUDGETS.map((b,i)=>`<button class="chip" aria-pressed="${i===budget}" data-b="${i}">${b[0]}</button>`).join("")}
+$("#budgets").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;budget=+b.dataset.b;document.querySelectorAll("#budgets .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()};
 function buildChips(){const cats=["All",...new Set(P.map(p=>p.c))];const qc=new URLSearchParams(location.search).get("cat");cat=cats.includes(qc)?qc:(cats.includes(cat)?cat:"All");
 $("#chips").innerHTML=cats.map(c=>`<button class="chip" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("")}
-$("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;document.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()};
+$("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;document.querySelectorAll("#chips .chip").forEach(x=>x.setAttribute("aria-pressed",x===b));draw()};
 $("#q").oninput=draw;
 const NOIMG='<svg class="noimg" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10l1 13H6L7 7z"/><path d="M9 7V6a3 3 0 016 0v1"/></svg>';
 const priceHTML=p=>p.p?fmt(p.p)+(p.was?`<span class="was">${fmt(p.was)}</span>`:""):"Ask us";
@@ -71,7 +78,7 @@ function draw(){
     $("#grid").innerHTML=P.map(cardHTML).join("")+'<p class="empty" id="gridEmpty" style="grid-column:1/-1" hidden>No products match your search. Need something that requires a prescription? <a href="prescriptions.html" style="color:var(--p)">Upload your prescription here</a>, or <a href="consult.html" style="color:var(--p)">ask a pharmacist</a>.</p>';
     gridBuilt=gridVer}
   const q=String($("#q").value).toLowerCase();let n=0;
-  document.querySelectorAll("#grid .card").forEach(c=>{const p=prod(c.dataset.v),ok=!!p&&(cat==="All"||p.c===cat)&&p.n.toLowerCase().includes(q);c.hidden=!ok;if(ok)n++});
+  document.querySelectorAll("#grid .card").forEach(c=>{const p=prod(c.dataset.v),ok=!!p&&(cat==="All"||p.c===cat)&&p.n.toLowerCase().includes(q)&&inBudget(p);c.hidden=!ok;if(ok)n++});
   const e=document.getElementById("gridEmpty");if(e)e.hidden=n>0}
 function cardClick(e){
   const f=e.target.closest("[data-f]");if(f){toggleFav(f.dataset.f);return}
@@ -336,6 +343,11 @@ function renderSocials(){
 }
 renderSocials();
 renderBranches();
+function renderTopbar(){
+  const call=BRANCHES[0].phones[0];
+  $("#topbar").innerHTML=`<div class="wrap tb"><span class="tb-p">Pay on collection or delivery · Fast delivery in Gulu · Ask a pharmacist</span><span class="tb-h"><span class="tb-l">Need help choosing or ordering? </span><span class="tb-s">Need help? </span><a href="${waUrl("Hello BELIEVE Pharmacy, I need help choosing or ordering.")}" target="_blank" rel="noopener">WhatsApp</a> · <a href="tel:+256${call.slice(1)}">Call ${call.replace(/(\d{4})(\d{3})(\d{3})/,"$1 $2 $3")}</a></span></div>`}
+renderTopbar();
+buildBudgets();
 buildChips();
 draw();sync();
 function syncDelivery(){const d=$("#cDel").value.startsWith("Deliver");$("#cAddr").hidden=!d;$("#cBranch").hidden=d}

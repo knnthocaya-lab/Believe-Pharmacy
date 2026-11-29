@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)">
 <link rel="preconnect" href="https://xlrwvbitiohlgsiizrrh.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <script>(function(){var t;try{t=localStorage.getItem("believe-theme")}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme:dark)").matches?"dark":"light";document.documentElement.dataset.theme=t})()</script>
@@ -14,6 +16,8 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="terms">
+<a class="skip" href="#main">Skip to content</a>
+<div class="topbar" id="topbar"></div>
 <div class="promo" id="promo" hidden><a id="promoT" href="deals.html"></a><span class="promo-c" id="promoC"></span><button id="promoX" aria-label="Dismiss this message">×</button></div>
 <nav><div class="wrap">
   <a class="brand" href="index.html"><img alt="" src="favicon.svg"><span>BELIEVE Pharmacy</span></a>
@@ -24,7 +28,7 @@
   <button class="cartbtn menu" id="menuBtn" aria-label="Menu" aria-expanded="false" aria-controls="navLinks"><span aria-hidden="true">&#9776;</span><span class="sr">Menu</span></button>
 </div></nav>
 
-<main>
+<main id="main" tabindex="-1">
 <section><div class="wrap legal">
 <div class="draftnote"><b>Draft for review.</b> Ask a local legal adviser to check this page and fill in the highlighted items. Then delete this box.</div>
 <h1 class="pt" style="text-align:left">Terms of Use</h1>
