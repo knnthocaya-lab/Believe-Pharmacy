@@ -33,6 +33,13 @@ input,select,textarea{border:1px solid var(--f2);border-radius:12px;padding:10px
 .row img,.row .ph{width:56px;height:56px;border-radius:0;object-fit:cover;background:var(--pl);display:grid;place-items:center;font-size:26px}
 .row .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .off{opacity:.55}
+dialog{margin:auto;border:0;border-radius:18px;padding:20px;width:min(780px,94vw);max-height:92vh;background:var(--w);color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.fvh{display:flex;justify-content:space-between;align-items:center;gap:12px}.fvh h3{font-size:19px}
+.fvbody img{display:block;max-width:100%;max-height:66vh;margin:14px auto;object-fit:contain;background:var(--bg)}
+.fvbody iframe{width:100%;height:66vh;border:0;margin-top:14px}
+.fvb{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+a.btn{text-decoration:none;display:inline-block}
 .cchip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--f2);border-radius:99px;padding:4px 6px 4px 14px;margin:0 6px 6px 0;font-size:14px}.cchip button{border:0;background:none;cursor:pointer;color:var(--mute);font-size:18px;line-height:1}
 .row2{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.row2 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .ord{padding:16px 0;border-bottom:1px solid var(--line);display:grid;gap:6px;font-size:15px}
@@ -116,6 +123,13 @@ input,select,textarea{border:1px solid var(--f2);border-radius:12px;padding:10px
     <div class="panel"><h1 style="font-size:22px">Applications</h1><p class="note">Newest first. CV links open for 5 minutes.</p><div id="alist"></div></div>
   </section>
 </main>
+
+<dialog id="fileView" aria-label="File viewer">
+  <div class="fvh"><h3 id="fvT">File</h3><button class="link" data-close type="button">Close</button></div>
+  <div id="fvBody" class="fvbody"></div>
+  <div class="fvb"><a class="btn sm" id="fvDl" href="#">Download</a><a class="btn sm g" id="fvOpen" href="#" target="_blank" rel="noopener">Open in a new tab</a></div>
+  <div class="msg" id="fvM" role="status"></div>
+</dialog>
 
 <script>
 // ===== SETTINGS: same two values as in index.html =====
@@ -254,9 +268,9 @@ async function loadRx(){
   $("#rlist").innerHTML=data.length?data.map(r=>`<div class="ord"><div class="h"><b>RX-${r.id} · ${esc(r.name||"")}</b><span class="note">${new Date(r.created_at).toLocaleString("en-GB")}</span></div>
    <div><a href="https://wa.me/${waNum(r.phone)}" target="_blank" rel="noopener">${esc(r.phone||"")}</a> · ${esc(r.delivery||"")}</div>
    ${r.notes?`<div class="note">${esc(r.notes)}</div>`:""}
-   <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap"><button class="btn sm" data-f="${esc(r.file_path)}">View prescription</button><a class="btn sm g" href="https://wa.me/${waNum(r.phone)}?text=${encodeURIComponent(rxMsg(r))}" target="_blank" rel="noopener">Message customer</a>
+   <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap"><button class="btn sm" data-f="${esc(r.file_path)}" data-id="${r.id}" data-name="${esc(r.name||"")}">View prescription</button><a class="btn sm g" href="https://wa.me/${waNum(r.phone)}?text=${encodeURIComponent(rxMsg(r))}" target="_blank" rel="noopener">Message customer</a>
    <label>Status<select data-r="${r.id}">${RX.map(s=>`<option ${s===r.status?"selected":""}>${s}</option>`).join("")}</select></label></div></div>`).join(""):'<p class="note" style="margin-top:12px">No prescriptions yet.</p>'}
-$("#rlist").onclick=async e=>{const f=e.target.dataset.f;if(!f)return;const {data,error}=await SB.storage.from("prescriptions").createSignedUrl(f,300);if(error)alert("Could not open the file.");else window.open(data.signedUrl,"_blank","noopener")};
+$("#rlist").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;openFile("prescriptions",b.dataset.f,"Prescription RX-"+b.dataset.id+(b.dataset.name?" · "+b.dataset.name:""),"RX-"+b.dataset.id+"-"+(b.dataset.name||"prescription"))};
 $("#rlist").onchange=async e=>{const id=e.target.dataset.r;if(!id)return;const {error}=await SB.from("prescriptions").update({status:e.target.value}).eq("id",id);if(error)alert("Could not update the status.");else{refreshBadges();loadRx()}};
 
 // ---------- Careers ----------
@@ -272,7 +286,7 @@ async function loadCareers(){
   $("#alist").innerHTML=r.data.length?r.data.map(a=>`<div class="ord"><div class="h"><b>${esc(a.name)} · ${esc(a.job_title)}</b><span class="note">${new Date(a.created_at).toLocaleString("en-GB")}</span></div>
    <div><a href="https://wa.me/${waNum(a.phone)}" target="_blank" rel="noopener">${esc(a.phone)}</a>${a.email?` · <a href="mailto:${esc(a.email)}">${esc(a.email)}</a>`:""}</div>
    ${a.message?`<div class="note">${esc(a.message)}</div>`:""}
-   <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap"><button class="btn sm" data-cv="${esc(a.cv_path)}">View CV</button>
+   <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap"><button class="btn sm" data-cv="${esc(a.cv_path)}" data-name="${esc(a.name||"")}" data-job="${esc(a.job_title||"")}">View CV</button>
    <label>Status<select data-as="${a.id}">${AST.map(x=>`<option ${x===a.status?"selected":""}>${x}</option>`).join("")}</select></label></div></div>`).join(""):'<p class="note" style="margin-top:12px">No applications yet.</p>'}
 function resetJob(){jEdit=null;$("#jf").reset();$("#jt").textContent="Add a position";$("#jcancel").hidden=true;$("#jm").textContent=""}
 $("#jcancel").onclick=resetJob;
@@ -285,7 +299,7 @@ $("#jf").onsubmit=async e=>{e.preventDefault();const f=e.target.elements,m=$("#j
   const r=jEdit?await SB.from("jobs").update(row).eq("id",jEdit):await SB.from("jobs").insert(row);
   if(r.error){m.className="msg e";m.textContent="Could not save. Please try again.";return}
   resetJob();m.className="msg o";m.textContent="Saved.";loadCareers()};
-$("#alist").onclick=async e=>{const c=e.target.dataset.cv;if(!c)return;const {data,error}=await SB.storage.from("cvs").createSignedUrl(c,300);if(error)alert("Could not open the CV.");else window.open(data.signedUrl,"_blank","noopener")};
+$("#alist").onclick=e=>{const b=e.target.closest("[data-cv]");if(!b)return;openFile("cvs",b.dataset.cv,"CV · "+(b.dataset.name||"")+(b.dataset.job?" · "+b.dataset.job:""),"CV-"+(b.dataset.name||"applicant")+"-"+(b.dataset.job||""))};
 $("#alist").onchange=async e=>{const id=e.target.dataset.as;if(!id)return;const {error}=await SB.from("applications").update({status:e.target.value}).eq("id",id);if(error)alert("Could not update the status.")};
 // ---------- Offers (banner) ----------
 async function loadOffers(){
@@ -373,6 +387,21 @@ async function applyPlan(){
     for(const u of plan.ups){const r=await SB.from("products").update(u.row).eq("id",u.id);if(r.error)throw r.error;done++;if(done%10===0)m.textContent=`Saving ${done} of ${total}…`}
     m.className="msg o";m.textContent=`Done: ${plan.adds.length} added, ${plan.ups.length} updated.`;plan=null;$("#csvIn").value="";go.hidden=true;loadProducts()
   }catch(err){m.className="msg e";m.textContent=`Stopped after ${done} of ${total}. Nothing after that was saved. Check the file and try again.`;go.disabled=false}}
+// ---------- File viewer (prescriptions and CVs): no pop-ups to be blocked ----------
+async function openFile(bucket,path,title,name){
+  const dlg=$("#fileView"),body=$("#fvBody"),m=$("#fvM");
+  m.className="msg";m.textContent="";body.innerHTML='<p class="note" style="margin-top:14px">Loading…</p>';$("#fvT").textContent=title;
+  $("#fvDl").removeAttribute("href");$("#fvOpen").removeAttribute("href");
+  if(!dlg.open)dlg.showModal();
+  const ext=(path.split(".").pop()||"").toLowerCase(),fname=String(name||"file").trim().replace(/[^\w]+/g,"-").replace(/^-|-$/g,"")+"."+ext;
+  const st=SB.storage.from(bucket);
+  const [v,d]=await Promise.all([st.createSignedUrl(path,600),st.createSignedUrl(path,600,{download:fname})]);
+  if(v.error||d.error){body.innerHTML="";m.className="msg e";m.textContent="Could not open the file. Please close this window and try again.";return}
+  $("#fvDl").href=d.data.signedUrl;$("#fvOpen").href=v.data.signedUrl;
+  body.innerHTML=ext==="pdf"?`<iframe title="${esc(title)}" src="${esc(v.data.signedUrl)}"></iframe>`
+    :["jpg","jpeg","png","webp","gif"].includes(ext)?`<img alt="${esc(title)}" src="${esc(v.data.signedUrl)}">`
+    :'<p class="note" style="margin-top:14px">A preview is not available for this file type. Use Download.</p>'}
+$("#fileView").addEventListener("click",e=>{if(e.target.closest("[data-close]")||e.target===$("#fileView"))$("#fileView").close()});
 boot();
 </script>
 </body>
