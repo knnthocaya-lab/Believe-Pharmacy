@@ -38,6 +38,15 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .fvh{display:flex;justify-content:space-between;align-items:center;gap:12px}.fvh h3{font-size:19px}
 .fvbody img{display:block;max-width:100%;max-height:66vh;margin:14px auto;object-fit:contain;background:var(--bg)}
 .fvbody iframe{width:100%;height:66vh;border:0;margin-top:14px}
+
+.grp{border:1px solid var(--line);border-radius:14px;margin-top:14px;padding:0 16px;background:var(--w)}
+.grp>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-weight:600;font-size:17px;list-style:none}
+.grp>summary::-webkit-details-marker{display:none}
+.grp>summary>span:first-child::before{content:"\203A";display:inline-block;margin-right:10px;transition:transform .2s}
+.grp[open]>summary>span:first-child::before{transform:rotate(90deg)}
+.nb2{background:var(--pl);color:var(--p);border-radius:99px;padding:1px 11px;font-size:13px}
+.grp[data-g="0"] .nb2{background:#d92d20;color:#fff}
+.grp .ord:last-child{border-bottom:0}
 .fvb{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
 a.btn{text-decoration:none;display:inline-block}
 .cchip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--f2);border-radius:99px;padding:4px 6px 4px 14px;margin:0 6px 6px 0;font-size:14px}.cchip button{border:0;background:none;cursor:pointer;color:var(--mute);font-size:18px;line-height:1}
@@ -95,7 +104,7 @@ a.btn{text-decoration:none;display:inline-block}
     <div class="panel"><h1 style="font-size:22px">All products</h1><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px"><button class="btn sm g" id="mkThumbs" type="button">Optimize existing photos</button><span class="note" id="thM">Makes the shop load faster. Run it once after uploading photos from an older version.</span></div><div id="plist"></div></div>
   </section>
 
-  <section id="t-orders" hidden><div class="panel"><h1>Orders</h1><p class="note">Newest first. Change the status and the customer sees it on their account.</p><div id="olist"></div></div></section>
+  <section id="t-orders" hidden><div class="panel"><h1>Orders</h1><p class="note">Grouped by status, newest first in each group. Change the status and the order moves to its group, and the customer sees it on their account.</p><div id="olist"></div></div></section>
   <section id="t-rx" hidden><div class="panel"><h1>Prescriptions</h1><p class="note">Private files. Links open for 5 minutes.</p><div id="rlist"></div></div></section>
   <section id="t-offers" hidden>
     <div class="panel">
@@ -240,18 +249,24 @@ function orderMsg(o,c){
 function rxMsg(r){
   const hi=`Hello ${first(r.name)}, `,tail=" BELIEVE Pharmacy.";
   return hi+({received:`we have received your prescription RX-${r.id} and our pharmacist will check it shortly.`,verified:`your prescription RX-${r.id} has been checked. We will confirm availability and the price.`,ready:`your prescription RX-${r.id} is ready for collection or delivery.`,rejected:`we could not accept prescription RX-${r.id}. Please call us so we can help.`}[r.status]||`about your prescription RX-${r.id}.`)+tail}
+const openGroups=new Set(["0","1","2","3"]);
 async function loadOrders(){
-  const {data,error}=await SB.from("orders").select("*").order("created_at",{ascending:false}).limit(100);
+  const {data,error}=await SB.from("orders").select("*").order("created_at",{ascending:false}).limit(300);
   if(error){$("#olist").innerHTML='<p class="msg e">Could not load orders.</p>';return}
   const ids=[...new Set(data.map(o=>o.user_id))],pr={};
   if(ids.length){const {data:ps}=await SB.from("profiles").select("id,name,phone").in("id",ids);(ps||[]).forEach(p=>pr[p.id]=p)}
-  $("#olist").innerHTML=data.length?data.map(o=>{const c=pr[o.user_id]||{};return `<div class="ord"><div class="h"><b>${esc(o.code)} · ${fmt(o.total)} · ${o.paid?"Paid":"Not paid"}</b><span class="note">${new Date(o.created_at).toLocaleString("en-GB")}</span></div>
+  const card=o=>{const c=pr[o.user_id]||{};return `<div class="ord"><div class="h"><b>${esc(o.code)} · ${fmt(o.total)} · ${o.paid?"Paid":"Not paid"}</b><span class="note">${new Date(o.created_at).toLocaleString("en-GB")}</span></div>
    <div>${esc(c.name||"Customer")} · <a href="https://wa.me/${waNum(c.phone)}" target="_blank" rel="noopener">${esc(c.phone||"")}</a></div>
    <div class="note">${(o.items||[]).map(x=>x.q+" × "+esc(x.n)).join(", ")}</div>
    <div class="note">${esc(o.delivery||"")}${o.branch?" · "+esc(o.branch):""}${o.address?" · "+esc(o.address):""} · ${esc(o.payment||"")}</div>
    <label>Status<select data-o="${o.id}">${STEPS.map((s,i)=>`<option value="${i}" ${i===o.status?"selected":""}>${s}</option>`).join("")}</select></label>
    <label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" data-op="${o.id}" ${o.paid?"checked":""} style="width:auto"> Payment received</label>
-   <div><a class="btn sm g" href="https://wa.me/${waNum(c.phone)}?text=${encodeURIComponent(orderMsg(o,c))}" target="_blank" rel="noopener">Message customer</a></div></div>`}).join(""):'<p class="note" style="margin-top:12px">No orders yet.</p>'}
+   <div><a class="btn sm g" href="https://wa.me/${waNum(c.phone)}?text=${encodeURIComponent(orderMsg(o,c))}" target="_blank" rel="noopener">Message customer</a></div></div>`};
+  if(!data.length){$("#olist").innerHTML='<p class="note" style="margin-top:12px">No orders yet.</p>';return}
+  $("#olist").innerHTML=[0,1,2,3,4,5].map(s=>{const l=data.filter(o=>o.status===s);if(!l.length)return "";
+    return `<details class="grp" data-g="${s}" ${openGroups.has(String(s))?"open":""}><summary><span>${STEPS[s]}</span><span class="nb2">${l.length}</span></summary>${l.map(card).join("")}</details>`}).join("")}
+$("#olist").addEventListener("toggle",e=>{const g=e.target.dataset&&e.target.dataset.g;if(g===undefined)return;e.target.open?openGroups.add(g):openGroups.delete(g)},true);
+
 $("#olist").onchange=async e=>{
   const t=e.target.dataset;
   if(t.op){const {error}=await SB.from("orders").update({paid:e.target.checked}).eq("id",t.op);if(error){alert("Could not update the payment.");e.target.checked=!e.target.checked}else loadOrders();return}
