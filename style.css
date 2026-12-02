@@ -321,3 +321,17 @@ main:focus{outline:none}
 .wa-pop{left:auto;right:0;bottom:70px;transform-origin:bottom right}
 @media(max-width:560px){.wa-wrap{right:14px;bottom:14px}.wa-wrap .wa{width:54px;height:54px}}
 @media(prefers-reduced-motion:reduce){.wa-wrap .wa{transition:none}}
+
+/* landscape deal banners */
+.dealban-sec{padding:26px 0 0;background:var(--pl)}
+.dealban-sec.page{background:none;padding:0 0 28px}
+.dbn{position:relative;border-radius:24px;overflow:hidden;box-shadow:0 14px 40px rgba(60,20,120,.18)}
+.dtrack{display:flex;transition:transform .7s cubic-bezier(.22,.8,.3,1)}
+.dslide{flex:0 0 100%;display:block}
+.dslide img{display:block;width:100%;aspect-ratio:3/1;object-fit:cover;background:var(--pl)}
+.ddots{position:absolute;left:0;right:0;bottom:10px;display:flex;justify-content:center;gap:8px}
+.ddots button{position:relative;width:9px;height:9px;border-radius:99px;border:0;padding:0;background:rgba(255,255,255,.65);box-shadow:0 0 0 1px rgba(0,0,0,.3);cursor:pointer;transition:width .3s,background .3s}
+.ddots button::after{content:"";position:absolute;inset:-12px -4px}
+.ddots button[aria-current=true]{width:24px;background:#fff}
+@media(max-width:600px){.dslide img{aspect-ratio:2/1}.dbn{border-radius:18px}}
+@media(prefers-reduced-motion:reduce){.dtrack{transition:none}}

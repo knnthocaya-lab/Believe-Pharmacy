@@ -116,6 +116,18 @@ a.btn{text-decoration:none;display:inline-block}
         <div><button class="btn" type="submit">Save banner</button></div><div class="msg" id="bm" role="status"></div>
       </form>
     </div>
+    <div class="panel">
+      <h1>Deal banners</h1>
+      <p class="note">Upload a wide picture for a deal. Best size is 1200 × 400 pixels, with any words kept near the middle so phones don't cut them off. It shows on the home page and the Deals page while it is switched on. Add more than one and they slide.</p>
+      <form id="dbf">
+        <label>Banner picture<input type="file" id="dbImg" accept="image/*" required></label>
+        <div class="two"><label>Describe the picture (read aloud by screen readers)<input name="dalt" maxlength="120" placeholder="Weekend deals on supplements"></label><label>Link when tapped<input name="dlink" value="deals.html"></label></div>
+        <label>Ends (optional)<input name="dends" type="datetime-local"></label>
+        <div><button class="btn" id="dbGo" type="submit">Upload banner</button></div>
+        <div class="msg" id="dbm" role="status"></div>
+      </form>
+      <div id="dblist" style="margin-top:14px"></div>
+    </div>
   </section>
   <section id="t-careers" hidden>
     <div class="panel">
@@ -317,7 +329,30 @@ $("#jf").onsubmit=async e=>{e.preventDefault();const f=e.target.elements,m=$("#j
 $("#alist").onclick=e=>{const b=e.target.closest("[data-cv]");if(!b)return;openFile("cvs",b.dataset.cv,"CV · "+(b.dataset.name||"")+(b.dataset.job?" · "+b.dataset.job:""),"CV-"+(b.dataset.name||"applicant")+"-"+(b.dataset.job||""))};
 $("#alist").onchange=async e=>{const id=e.target.dataset.as;if(!id)return;const {error}=await SB.from("applications").update({status:e.target.value}).eq("id",id);if(error)alert("Could not update the status.")};
 // ---------- Offers (banner) ----------
+async function loadDealBanners(){
+  const {data,error}=await SB.from("deal_banners").select("*").order("sort").order("id");
+  if(error){$("#dblist").innerHTML='<p class="msg e">Could not load the banners.</p>';return}
+  $("#dblist").innerHTML=data.length?data.map(b=>`<div class="row2 ${b.active?"":"off"}"><div style="display:flex;gap:14px;align-items:center;min-width:0"><img src="${esc(b.image_url)}" alt="" style="width:150px;height:50px;object-fit:cover;background:var(--pl);flex:none"><div style="min-width:0"><b>${esc(b.alt||"Deal banner")}</b><div class="note">${b.active?"Showing":"Switched off"}${b.ends_at?" · ends "+new Date(b.ends_at).toLocaleString("en-GB"):""}</div></div></div><div class="acts"><button class="btn sm ${b.active?"g":""}" data-bt="${b.id}">${b.active?"Turn off":"Turn on"}</button><button class="btn sm d" data-bd="${b.id}">Delete</button></div></div>`).join(""):'<p class="note">No banners yet.</p>';
+  window.__banners=data}
+$("#dblist").onclick=async e=>{const t=e.target.dataset,list=window.__banners||[];
+  if(t.bt){const b=list.find(x=>x.id==t.bt);await SB.from("deal_banners").update({active:!b.active}).eq("id",b.id);loadDealBanners()}
+  else if(t.bd){const b=list.find(x=>x.id==t.bd);if(!confirm("Delete this banner?"))return;
+    await SB.from("deal_banners").delete().eq("id",b.id);
+    const m=String(b.image_url).split("/product-images/")[1];if(m)SB.storage.from("product-images").remove([m.split("?")[0]]);
+    loadDealBanners()}};
+$("#dbf").onsubmit=async e=>{e.preventDefault();const f=e.target.elements,m=$("#dbm"),btn=$("#dbGo"),file=$("#dbImg").files[0];
+  m.className="msg";m.textContent="Uploading…";btn.disabled=true;
+  try{
+    const blob=await shrink(file,1600),path=`banner-${Date.now()}.jpg`;
+    const up=await SB.storage.from("product-images").upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000"});if(up.error)throw up.error;
+    const url=SB.storage.from("product-images").getPublicUrl(path).data.publicUrl;
+    const r=await SB.from("deal_banners").insert({image_url:url,alt:f.dalt.value.trim()||null,link:f.dlink.value.trim()||"deals.html",ends_at:f.dends.value?new Date(f.dends.value).toISOString():null,sort:(window.__banners||[]).length+1});
+    if(r.error)throw r.error;
+    e.target.reset();f.dlink.value="deals.html";m.className="msg o";m.textContent="Uploaded. It is now showing on the home page and the Deals page.";loadDealBanners()
+  }catch(err){m.className="msg e";m.textContent="Could not upload the banner. Please try again."}
+  btn.disabled=false};
 async function loadOffers(){
+  loadDealBanners();
   const {data}=await SB.from("site_settings").select("*").eq("id",1).maybeSingle();if(!data)return;
   const f=$("#bf").elements;f.btext.value=data.banner_text||"";f.blink.value=data.banner_link||"deals.html";f.bends.value=data.banner_ends?localInput(data.banner_ends):"";f.bactive.checked=!!data.banner_active}
 $("#bf").onsubmit=async e=>{e.preventDefault();const f=e.target.elements,m=$("#bm");m.className="msg";m.textContent="Saving…";

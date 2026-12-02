@@ -55,6 +55,7 @@ function markSeen(img){img.classList.add("loaded");const u=img.currentSrc||img.s
 let gridVer=0,gridBuilt=-1;
 let prodsReady=false,prodsTried=false;
 let waProduct=null;
+let BANNERS=[];
 const BUDGETS=[["Any price",0,0],["Under UGX 10,000",0,10000],["Under UGX 30,000",0,30000],["Under UGX 100,000",0,100000],["Over UGX 100,000",100000,0]];
 let budget=0;
 (function(){const sp=new URLSearchParams(location.search),mn=+sp.get("min")||0,mx=+sp.get("max")||0;if(mn||mx){const i=BUDGETS.findIndex(b=>b[1]===mn&&b[2]===mx);if(i>0)budget=i}})();
@@ -302,7 +303,7 @@ function renderDeals(){
 function renderDealsTile(){
   if(PAGE!=="home")return;
   const l=P.filter(p=>p.was);
-  if(!l.length){$("#dealsTile").hidden=true;return}
+  if(!l.length||BANNERS.length){$("#dealsTile").hidden=true;return}
   $("#dealsH").textContent=l.length+(l.length===1?" deal":" deals")+" live";
   $("#dealsP").textContent="Up to "+Math.max(...l.map(p=>p.pct))+"% off, biggest savings first.";
   $("#dealsTile").hidden=false}
@@ -343,11 +344,43 @@ function renderSocials(){
 }
 renderSocials();
 renderBranches();
+function paintBanners(){
+  const sec=document.getElementById("dealBannerSec");if(!sec)return;
+  const box=sec.querySelector("#dealBanner");
+  if(!BANNERS.length){sec.hidden=true;box.innerHTML="";renderDealsTile();return}
+  box.innerHTML=`<div class="dbn"><div class="dtrack">${BANNERS.map((b,i)=>`<a class="dslide" href="${esc(b.link||"deals.html")}"><img src="${esc(b.image_url)}" alt="${esc(b.alt||"Special deal")}" ${i?'loading="lazy"':'fetchpriority="high"'} decoding="async"></a>`).join("")}</div>${BANNERS.length>1?'<div class="ddots"></div>':""}</div>`;
+  sec.hidden=false;renderDealsTile();
+  if(BANNERS.length>1)slideBanners(box.querySelector(".dbn"))}
+function slideBanners(el){
+  const track=el.querySelector(".dtrack"),dots=el.querySelector(".ddots"),n=BANNERS.length;
+  const calm=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let i=0,t=null,paused=false;
+  for(let k=0;k<n;k++){const b=document.createElement("button");b.type="button";b.setAttribute("aria-label","Show deal "+(k+1));b.onclick=()=>{go(k);restart()};dots.appendChild(b)}
+  function go(k){i=(k+n)%n;track.style.transform="translateX(-"+i*100+"%)";[...dots.children].forEach((b,j)=>b.setAttribute("aria-current",j===i))}
+  function play(){if(calm||t||paused||document.hidden)return;t=setInterval(()=>go(i+1),5000)}
+  function stop(){clearInterval(t);t=null}
+  function restart(){stop();play()}
+  el.addEventListener("mouseenter",()=>{paused=true;stop()});el.addEventListener("mouseleave",()=>{paused=false;play()});
+  el.addEventListener("focusin",()=>{paused=true;stop()});el.addEventListener("focusout",()=>{paused=false;play()});
+  let x0=null;el.addEventListener("pointerdown",e=>{x0=e.clientX});
+  el.addEventListener("pointerup",e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){go(i+(dx<0?1:-1));restart()}});
+  document.addEventListener("visibilitychange",()=>{document.hidden?stop():play()});
+  go(0);play()}
+async function loadBanners(){
+  if(!document.getElementById("dealBannerSec"))return;
+  try{const c=JSON.parse(localStorage.getItem("believe-banners")||"null");if(c&&c.length){BANNERS=c;paintBanners()}}catch(e){}
+  if(!SB)return;
+  const {data,error}=await SB.from("deal_banners").select("*").eq("active",true).order("sort").order("id");
+  if(error)return;
+  const live=(data||[]).filter(b=>!b.ends_at||new Date(b.ends_at)>new Date());
+  const s=JSON.stringify(live);
+  if(s!==JSON.stringify(BANNERS)){BANNERS=live;try{localStorage.setItem("believe-banners",s)}catch(e){}paintBanners()}}
 function renderTopbar(){
   const call=BRANCHES[0].phones[0];
   $("#topbar").innerHTML=`<div class="wrap tb"><span class="tb-p">Pay on collection or delivery · Fast delivery in Gulu · Ask a pharmacist</span><span class="tb-h"><span class="tb-l">Need help choosing or ordering? </span><span class="tb-s">Need help? </span><a href="${waUrl("Hello BELIEVE Pharmacy, I need help choosing or ordering.")}" target="_blank" rel="noopener">WhatsApp</a> · <a href="tel:+256${call.slice(1)}">Call ${call.replace(/(\d{4})(\d{3})(\d{3})/,"$1 $2 $3")}</a></span></div>`}
 renderTopbar();
 buildBudgets();
+loadBanners();
 buildChips();
 draw();sync();
 function syncDelivery(){const d=$("#cDel").value.startsWith("Deliver");$("#cAddr").hidden=!d;$("#cBranch").hidden=d}
