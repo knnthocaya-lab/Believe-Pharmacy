@@ -55,6 +55,8 @@ function markSeen(img){img.classList.add("loaded");const u=img.currentSrc||img.s
 let gridVer=0,gridBuilt=-1;
 let prodsReady=false,prodsTried=false;
 let waProduct=null;
+let OFFER_IDS=new Set();
+const badgesHTML=p=>(p.was||p.offer)?`<div class="badges">${p.was?`<span class="badge">-${p.pct}%</span>`:""}${p.offer?'<span class="badge offer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 6.6L21 9.3l-5 4.4 1.6 6.8L12 17l-5.6 3.5L8 13.7 3 9.3l6.6-.7z"/></svg>Special offer</span>':""}</div>`:"";
 let BANNERS=[];
 const BUDGETS=[["Any price",0,0],["Under UGX 10,000",0,10000],["Under UGX 30,000",0,30000],["Under UGX 100,000",0,100000],["Over UGX 100,000",100000,0]];
 let budget=0;
@@ -72,7 +74,7 @@ $("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dat
 $("#q").oninput=draw;
 const NOIMG='<svg class="noimg" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10l1 13H6L7 7z"/><path d="M9 7V6a3 3 0 016 0v1"/></svg>';
 const priceHTML=p=>p.p?fmt(p.p)+(p.was?`<span class="was">${fmt(p.was)}</span>`:""):"Ask us";
-const cardHTML=(p,i)=>`<div class="card" data-v="${p.id}"><div class="ph"><button class="heart" data-f="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="Save for later"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.5 1.1 4.3 2.4h.6C12.1 6.1 13.600 5 15.600 5 19 5 21.100 8.400 19.600 11.800 17.500 16.400 12 21 12 21z"/></svg></button>${p.was?`<span class="badge">-${p.pct}%</span>`:""}${p.img?`<img class="${seen.has(p.thumb||p.img)?"loaded":""}" src="${esc(p.thumb||p.img)}" alt="" loading="${i<8?"eager":"lazy"}" decoding="async" onload="markSeen(this)">`:NOIMG}</div><div class="b"><small>${esc(p.c)}</small><h4><a class="pv" href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.n)}</a></h4><div class="row"><b>${priceHTML(p)}</b>${p.stock!=null&&p.stock<=0?'<small>Out of stock</small>':`<button class="btn sm" data-a="${p.id}">Add</button>`}</div></div></div>`;
+const cardHTML=(p,i)=>`<div class="card" data-v="${p.id}"><div class="ph"><button class="heart" data-f="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="Save for later"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.5 1.1 4.3 2.4h.6C12.1 6.1 13.600 5 15.600 5 19 5 21.100 8.400 19.600 11.800 17.500 16.400 12 21 12 21z"/></svg></button>${badgesHTML(p)}${p.img?`<img class="${seen.has(p.thumb||p.img)?"loaded":""}" src="${esc(p.thumb||p.img)}" alt="" loading="${i<8?"eager":"lazy"}" decoding="async" onload="markSeen(this)">`:NOIMG}</div><div class="b"><small>${esc(p.c)}</small><h4><a class="pv" href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.n)}</a></h4><div class="row"><b>${priceHTML(p)}</b>${p.stock!=null&&p.stock<=0?'<small>Out of stock</small>':`<button class="btn sm" data-a="${p.id}">Add</button>`}</div></div></div>`;
 function draw(){
   if(SB&&!prodsTried){$("#grid").innerHTML=SKEL;gridBuilt=-1;return}
   if(gridBuilt!==gridVer){
@@ -98,7 +100,7 @@ function renderProductPage(){
   const rel=P.filter(x=>x.c===p.c&&String(x.id)!==String(p.id)).slice(0,4);
   let q=1;
   el.innerHTML=`<a class="back" href="shop.html?cat=${encodeURIComponent(p.c)}">← ${esc(p.c)}</a>
-  <div class="pp"><div class="pp-img"${p.thumb?` style="background:url('${esc(p.thumb)}') center/cover"`:""}>${p.was?`<span class="badge">-${p.pct}%</span>`:""}${p.img?`<img class="${seen.has(p.img)?"loaded":""}" src="${esc(p.img)}" alt="${esc(p.n)}" decoding="async" fetchpriority="high" onload="markSeen(this)">`:NOIMG}</div>
+  <div class="pp"><div class="pp-img"${p.thumb?` style="background:url('${esc(p.thumb)}') center/cover"`:""}>${badgesHTML(p)}${p.img?`<img class="${seen.has(p.img)?"loaded":""}" src="${esc(p.img)}" alt="${esc(p.n)}" decoding="async" fetchpriority="high" onload="markSeen(this)">`:NOIMG}</div>
   <div class="pp-info"><small class="note">${esc(p.c)}</small><h1>${esc(p.n)}</h1><div class="pv-price">${priceHTML(p)}${p.was?` <span class="badge-inline">-${p.pct}%</span>`:""}</div>
   ${p.d?`<h3 class="about">About this product</h3><p class="pv-d">${esc(p.d)}</p>`:""}${st?`<p class="note" style="margin-top:10px">${st}</p>`:""}
   <div class="pp-buy"><div class="qty2"><button id="qm" aria-label="Less">−</button><span id="qn">1</span><button id="qp" aria-label="More">+</button></div><button class="btn" id="qadd" ${out?"disabled":""}>Add to basket</button><button class="btn ghost" id="pfav" data-f="${p.id}" aria-pressed="${isFav(p.id)}">${isFav(p.id)?"♥ Saved":"♡ Save for later"}</button></div>
@@ -241,7 +243,7 @@ $("#authF").onsubmit=async e=>{e.preventDefault();if(!SB)return;
 $("#acct").onclick=()=>showAuth();
 $("#trackL").onclick=e=>{e.preventDefault();showAuth("in","Sign in to see and track your orders.")};
 function applyProducts(rows){
-  P=rows.map(x=>{const on=x.sale_price!=null&&x.sale_price<x.price&&(!x.sale_ends||new Date(x.sale_ends)>new Date());return {was:on?x.price:null,pct:on?Math.round((1-x.sale_price/x.price)*100):0,id:x.id,d:x.description,n:x.name,c:x.category,p:on?x.sale_price:x.price,img:x.image_url,thumb:x.thumb_url,stock:x.stock}});
+  P=rows.map(x=>{const on=x.sale_price!=null&&x.sale_price<x.price&&(!x.sale_ends||new Date(x.sale_ends)>new Date());const cur=on?x.sale_price:x.price;const was=on?Math.max(x.price,x.old_price||0):(x.old_price&&x.old_price>x.price?x.old_price:null);return {was,pct:was?Math.round((1-cur/was)*100):0,offer:OFFER_IDS.has(String(x.id)),id:x.id,d:x.description,n:x.name,c:x.category,p:cur,img:x.image_url,thumb:x.thumb_url,stock:x.stock}});
   gridVer++;prodsTried=true;buildChips();draw();prodsReady=true;fav=fav.filter(i=>prod(i));saveFav();
   sync();renderProductPage();renderSaved();renderDeals();renderDealsTile();paintHearts()}
 async function refreshProducts(){
@@ -297,7 +299,7 @@ $("#jForm").onsubmit=async e=>{e.preventDefault();
 // ===== Deals and sale banner =====
 function renderDeals(){
   if(PAGE!=="deals")return;
-  const l=P.filter(p=>p.was);
+  const l=P.filter(p=>p.was||p.offer);
   $("#dealsGrid").innerHTML=l.length?l.map(cardHTML).join(""):'<p class="empty" style="grid-column:1/-1">No deals right now. Check back soon, or <a href="shop.html" style="color:var(--p)">browse the shop</a>.</p>';
   paintHearts()}
 function renderDealsTile(){
@@ -366,15 +368,19 @@ function slideBanners(el){
   el.addEventListener("pointerup",e=>{if(x0==null)return;const dx=e.clientX-x0;x0=null;if(Math.abs(dx)>40){go(i+(dx<0?1:-1));restart()}});
   document.addEventListener("visibilitychange",()=>{document.hidden?stop():play()});
   go(0);play()}
+function setOffers(list){
+  OFFER_IDS=new Set((list||[]).flatMap(b=>b.product_ids||[]).map(String));
+  P.forEach(p=>p.offer=OFFER_IDS.has(String(p.id)))}
+function refreshViews(){gridVer++;draw();renderDeals();renderSaved();renderProductPage()}
 async function loadBanners(){
-  if(!document.getElementById("dealBannerSec"))return;
-  try{const c=JSON.parse(localStorage.getItem("believe-banners")||"null");if(c&&c.length){BANNERS=c;paintBanners()}}catch(e){}
+  const hasBox=!!document.getElementById("dealBannerSec");
+  try{const c=JSON.parse(localStorage.getItem("believe-banners")||"null");if(c&&c.length){BANNERS=c;setOffers(c);if(hasBox)paintBanners()}}catch(e){}
   if(!SB)return;
   const {data,error}=await SB.from("deal_banners").select("*").eq("active",true).order("sort").order("id");
   if(error)return;
   const live=(data||[]).filter(b=>!b.ends_at||new Date(b.ends_at)>new Date());
   const s=JSON.stringify(live);
-  if(s!==JSON.stringify(BANNERS)){BANNERS=live;try{localStorage.setItem("believe-banners",s)}catch(e){}paintBanners()}}
+  if(s!==JSON.stringify(BANNERS)){BANNERS=live;try{localStorage.setItem("believe-banners",s)}catch(e){}setOffers(live);if(hasBox)paintBanners();if(prodsTried)refreshViews()}}
 function renderTopbar(){
   const call=BRANCHES[0].phones[0];
   $("#topbar").innerHTML=`<div class="wrap tb"><span class="tb-p">Pay on collection or delivery · Fast delivery in Gulu · Ask a pharmacist</span><span class="tb-h"><span class="tb-l">Need help choosing or ordering? </span><span class="tb-s">Need help? </span><a href="${waUrl("Hello BELIEVE Pharmacy, I need help choosing or ordering.")}" target="_blank" rel="noopener">WhatsApp</a> · <a href="tel:+256${call.slice(1)}">Call ${call.replace(/(\d{4})(\d{3})(\d{3})/,"$1 $2 $3")}</a></span></div>`}
