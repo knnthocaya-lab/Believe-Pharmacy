@@ -1,476 +1,199 @@
 <!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="robots" content="noindex">
-<title>Admin · BELIEVE Pharmacy</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Katic Media · Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.0/dist/umd/supabase.js"></script>
 <style>
-:root{--p:#6d28d9;--p2:#8b5cf6;--pl:#f5f0ff;--ink:#1d1d1f;--mute:#6e6e73;--line:#e8e8ed;--w:#fff;--bg:#fbfbfd;--f2:#d2d2d7}
-@media(prefers-color-scheme:dark){:root{--p:#8b5cf6;--pl:#221838;--ink:#f5f5f7;--mute:#a1a1a6;--line:#2c2c2e;--w:#161618;--bg:#0b0b0c;--f2:#3a3a3c}}
-*{box-sizing:border-box;margin:0}
-body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,Arial,sans-serif;background:var(--bg);color:var(--ink);line-height:1.45}
-button,input,select,textarea{font:inherit;color:inherit}
-:focus-visible{outline:3px solid var(--p2);outline-offset:2px}
-.top{display:flex;gap:16px;align-items:center;padding:14px 22px;background:var(--w);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.top b{margin-right:auto}.top a,.link{color:var(--p);background:none;border:0;cursor:pointer;font-size:14px;text-decoration:none}
-main{max-width:980px;margin:0 auto;padding:28px 22px 80px}
-h1{font-size:30px;letter-spacing:-.02em;margin-bottom:6px}
-.note{color:var(--mute);font-size:14px}
-.btn{border:0;border-radius:99px;padding:10px 20px;background:var(--p);color:#fff;cursor:pointer}
-.btn.g{background:transparent;color:var(--p);border:1px solid var(--f2)}.btn.sm{padding:6px 14px;font-size:14px}.btn.d{background:#d92d20}
-.btn:disabled{opacity:.5}
-.panel{background:var(--w);border:1px solid var(--line);border-radius:18px;padding:22px;margin-top:18px}
-form{display:grid;gap:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.three{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-@media(max-width:620px){.two,.three{grid-template-columns:1fr}}
-label{font-size:13px;color:var(--mute);display:grid;gap:6px}
-input,select,textarea{border:1px solid var(--f2);border-radius:12px;padding:10px 12px;background:var(--w);width:100%}
-.tabs{display:flex;gap:8px;margin:18px 0 0}.tabs button{border:1px solid var(--f2);background:var(--w);border-radius:99px;padding:8px 16px;cursor:pointer}
-.tabs button[aria-pressed=true]{background:var(--ink);color:var(--w);border-color:var(--ink)}
-.msg{font-size:14px;min-height:1.2em;margin-top:8px}.msg.e{color:#d92d20}.msg.o{color:#05603a}
-.row{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
-.row img,.row .ph{width:56px;height:56px;border-radius:0;object-fit:cover;background:var(--pl);display:grid;place-items:center;font-size:26px}
-.row .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.off{opacity:.55}
-dialog{margin:auto;border:0;border-radius:18px;padding:20px;width:min(780px,94vw);max-height:92vh;background:var(--w);color:var(--ink);overflow:auto}
-dialog::backdrop{background:rgba(0,0,0,.55)}
-.fvh{display:flex;justify-content:space-between;align-items:center;gap:12px}.fvh h3{font-size:19px}
-.fvbody img{display:block;max-width:100%;max-height:66vh;margin:14px auto;object-fit:contain;background:var(--bg)}
-.fvbody iframe{width:100%;height:66vh;border:0;margin-top:14px}
-
-.grp{border:1px solid var(--line);border-radius:14px;margin-top:14px;padding:0 16px;background:var(--w)}
-.grp>summary{cursor:pointer;display:flex;justify-content:space-between;align-items:center;padding:14px 0;font-weight:600;font-size:17px;list-style:none}
-.grp>summary::-webkit-details-marker{display:none}
-.grp>summary>span:first-child::before{content:"\203A";display:inline-block;margin-right:10px;transition:transform .2s}
-.grp[open]>summary>span:first-child::before{transform:rotate(90deg)}
-.nb2{background:var(--pl);color:var(--p);border-radius:99px;padding:1px 11px;font-size:13px}
-.grp[data-g="0"] .nb2{background:#d92d20;color:#fff}
-.grp .ord:last-child{border-bottom:0}
-.fvb{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-a.btn{text-decoration:none;display:inline-block}
-.cchip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--f2);border-radius:99px;padding:4px 6px 4px 14px;margin:0 6px 6px 0;font-size:14px}.cchip button{border:0;background:none;cursor:pointer;color:var(--mute);font-size:18px;line-height:1}
-.row2{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}.row2 .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-.ord{padding:16px 0;border-bottom:1px solid var(--line);display:grid;gap:6px;font-size:15px}
-.ord .h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+:root{color-scheme:light dark;--bg:#f5f5f7;--card:#fff;--tx:#1d1d1f;--mu:#6e6e73;--ln:#d2d2d7;--ac:#0071e3}
+@media(prefers-color-scheme:dark){:root{--bg:#000;--card:#161618;--tx:#f5f5f7;--mu:#a1a1a6;--ln:#2c2c2e;--ac:#2997ff}}
+*{box-sizing:border-box;margin:0}body{font-family:-apple-system,BlinkMacSystemFont,"Inter","Segoe UI",sans-serif;background:var(--bg);color:var(--tx);line-height:1.45}
+input,select,button{font:inherit;color:inherit}textarea{font:inherit;color:inherit;padding:12px 14px;border-radius:12px;border:1.5px solid var(--ln);background:var(--card);min-width:240px;flex:1;min-height:70px;max-width:100%}input,select{padding:12px 14px;border-radius:12px;border:1.5px solid var(--ln);background:var(--card);max-width:100%}
+button{cursor:pointer;border:0;border-radius:99px;padding:10px 18px;background:var(--ac);color:#fff}button.g{background:none;color:var(--ac)}
+.box{max-width:380px;margin:12vh auto;padding:30px;background:var(--card);border-radius:24px;display:grid;gap:12px}h1{font-size:26px;letter-spacing:-.03em}
+header{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--ln);padding:12px 18px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;z-index:5}
+nav{display:flex;gap:6px}nav button{background:none;color:var(--mu)}nav button.on{background:var(--tx);color:var(--bg)}
+main{max-width:980px;margin:0 auto;padding:20px 16px 60px}.c{background:var(--card);border-radius:18px;padding:16px 18px;margin-bottom:12px}
+.r{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}small,.m{color:var(--mu);font-size:13px}a{color:var(--ac)}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px;margin-top:14px}.gal>div{position:relative;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--bg);display:grid;place-items:center;font-size:12px}
+.gal img,.gal video{width:100%;height:100%;object-fit:cover}.gal button{position:absolute;top:6px;right:6px;padding:4px 9px;background:#000a;font-size:12px}
 [hidden]{display:none!important}
-</style>
-</head>
-<body>
-<div class="top"><b>BELIEVE Pharmacy · Admin</b><span class="note" id="who"></span><a href="index.html">View site</a><button class="link" id="alertBtn" hidden>Turn on alerts</button><button class="link" id="out" hidden>Sign out</button></div>
-
-<main id="login" hidden>
-  <h1>Admin sign in</h1><p class="note">For BELIEVE Pharmacy staff only.</p>
-  <form class="panel" id="lf" style="max-width:420px">
-    <label>Email<input name="email" type="email" autocomplete="username" required></label>
-    <label>Password<input name="pw" type="password" autocomplete="current-password" required></label>
-    <button class="btn" type="submit">Sign in</button><div class="msg e" id="lm" role="alert"></div>
-  </form>
-</main>
-
-<main id="app" hidden>
-  <div class="tabs" id="tabs">
-    <button data-t="products" aria-pressed="true">Products</button><button data-t="orders" aria-pressed="false">Orders</button><button data-t="rx" aria-pressed="false">Prescriptions</button><button data-t="careers" aria-pressed="false">Careers</button><button data-t="offers" aria-pressed="false">Offers</button>
-  </div>
-
-  <section id="t-products">
-    <div class="panel">
-      <h1 id="pt">Add a product</h1>
-      <form id="pf">
-        <label>Name<input name="name" required maxlength="120"></label>
-        <div class="three">
-          <label>Category<select name="category" id="catSel" required></select></label>
-          <label>Price (UGX)<input name="price" type="number" min="0" step="100" required></label>
-          <label>Stock<input name="stock" type="number" min="0" value="10" required></label>
-        </div>
-        <label>Product description (optional). Shown only on the product's own page when a customer clicks it.<textarea name="description" rows="5" maxlength="2000"></textarea></label>
-        <p class="note">Only list cosmetics, supplements and medical supplies here. Do not list prescription-only medicines on the public shop.</p>
-        <div class="two"><label>Sale price (UGX, optional)<input name="salep" type="number" min="0" step="100"></label><label>Sale ends (optional)<input name="salee" type="datetime-local"></label></div>
-        <label>Photo (optional)<input name="img" id="img" type="file" accept="image/*"></label>
-        <label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" name="active" checked style="width:auto"> Show in the shop</label>
-        <div style="display:flex;gap:10px"><button class="btn" id="psave" type="submit">Save product</button><button class="btn g" id="pcancel" type="button" hidden>Cancel edit</button></div>
-        <div class="msg" id="pm" role="status"></div>
-      </form>
-    </div>
-    <div class="panel" id="lowPanel" hidden><h1 style="font-size:22px">Running low</h1><p class="note">5 or fewer left. Click a name to edit it and update the stock.</p><div id="lowList" style="margin-top:10px"></div></div>
-    <div class="panel"><h1 style="font-size:22px">Import or export products</h1>
-      <p class="note">Add or update many products at once from a spreadsheet saved as CSV. Products are matched by name, and the category must already exist. Photos are added afterwards with Edit. Do not include prescription-only medicines.</p>
-      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;align-items:center"><button class="btn sm g" id="csvTpl" type="button">Download template</button><button class="btn sm g" id="csvOut" type="button">Download current products</button><label class="btn sm" style="cursor:pointer;display:inline-block;font-size:14px;color:#fff">Choose CSV file<input id="csvIn" type="file" accept=".csv,text/csv" hidden></label></div>
-      <div id="csvPrev" style="margin-top:14px"></div></div>
-    <div class="panel"><h1 style="font-size:22px">Categories</h1><p class="note">Categories become the filter buttons on the shop. Pick one for each product above. Do not create categories for prescription-only medicines.</p>
-      <div id="catList" style="margin-top:12px"></div>
-      <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap"><input id="catNew" placeholder="New category, e.g. Baby care" maxlength="40" style="max-width:280px"><button class="btn sm" id="catAdd" type="button">Add category</button></div>
-      <div class="msg" id="catM" role="status"></div></div>
-    <div class="panel"><h1 style="font-size:22px">All products</h1><div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:6px"><button class="btn sm g" id="mkThumbs" type="button">Optimize existing photos</button><span class="note" id="thM">Makes the shop load faster. Run it once after uploading photos from an older version.</span></div><div id="plist"></div></div>
-  </section>
-
-  <section id="t-orders" hidden><div class="panel"><h1>Orders</h1><p class="note">Grouped by status, newest first in each group. Change the status and the order moves to its group, and the customer sees it on their account.</p><div id="olist"></div></div></section>
-  <section id="t-rx" hidden><div class="panel"><h1>Prescriptions</h1><p class="note">Private files. Links open for 5 minutes.</p><div id="rlist"></div></div></section>
-  <section id="t-offers" hidden>
-    <div class="panel">
-      <h1>Sale banner</h1><p class="note">Shows as a strip at the top of every page. Set a sale price on each product in the Products tab to put it on the Deals page.</p>
-      <form id="bf">
-        <label>Message<input name="btext" maxlength="140" placeholder="Deals all month. New offers every Friday."></label>
-        <div class="two"><label>Link<input name="blink" value="deals.html"></label><label>Ends (optional, shows a countdown)<input name="bends" type="datetime-local"></label></div>
-        <label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" name="bactive" style="width:auto"> Show the banner on the site</label>
-        <div><button class="btn" type="submit">Save banner</button></div><div class="msg" id="bm" role="status"></div>
-      </form>
-    </div>
-    <div class="panel">
-      <h1>Deal banners</h1>
-      <p class="note">Upload a wide picture for a deal. Best size is 1200 × 400 pixels, with any words kept near the middle so phones don't cut them off. It shows on the home page and the Deals page while it is switched on. Add more than one and they slide.</p>
-      <form id="dbf">
-        <h3 id="dbt" style="font-size:18px">Add a banner</h3>
-        <div id="dbCur"></div>
-        <label>Banner picture<input type="file" id="dbImg" accept="image/*"></label>
-        <div class="two"><label>Describe the picture (read aloud by screen readers)<input name="dalt" maxlength="120" placeholder="Weekend deals on supplements"></label><label>Link when tapped<input name="dlink" value="deals.html"></label></div>
-        <label>Ends (optional)<input name="dends" type="datetime-local"></label>
-        <label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" name="dactive" checked style="width:auto"> Show this banner on the site</label>
-        <div style="display:flex;gap:10px"><button class="btn" id="dbGo" type="submit">Upload banner</button><button class="btn g" id="dbCancel" type="button" hidden>Cancel edit</button></div>
-        <div class="msg" id="dbm" role="status"></div>
-      </form>
-      <div id="dblist" style="margin-top:14px"></div>
-    </div>
-  </section>
-  <section id="t-careers" hidden>
-    <div class="panel">
-      <h1 id="jt">Add a position</h1>
-      <form id="jf">
-        <label>Job title<input name="jtitle" required maxlength="100"></label>
-        <label>Description<textarea name="jdesc" rows="3" maxlength="500"></textarea></label>
-        <label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" name="jactive" checked style="width:auto"> Open for applications</label>
-        <div style="display:flex;gap:10px"><button class="btn" type="submit">Save position</button><button class="btn g" id="jcancel" type="button" hidden>Cancel edit</button></div>
-        <div class="msg" id="jm" role="status"></div>
-      </form>
-    </div>
-    <div class="panel"><h1 style="font-size:22px">Positions</h1><p class="note">Turn a position off to hide it from the careers page. Turn it on to open it again.</p><div id="jlist"></div></div>
-    <div class="panel"><h1 style="font-size:22px">Applications</h1><p class="note">Newest first. CV links open for 5 minutes.</p><div id="alist"></div></div>
-  </section>
-</main>
-
-<dialog id="fileView" aria-label="File viewer">
-  <div class="fvh"><h3 id="fvT">File</h3><button class="link" data-close type="button">Close</button></div>
-  <div id="fvBody" class="fvbody"></div>
-  <div class="fvb"><a class="btn sm" id="fvDl" href="#">Download</a><a class="btn sm g" id="fvOpen" href="#" target="_blank" rel="noopener">Open in a new tab</a></div>
-  <div class="msg" id="fvM" role="status"></div>
-</dialog>
-
+</style></head><body>
+<div id="login" class="box"><h1>Katic Media admin</h1><input id="em" type="email" placeholder="Email" autocomplete="email"><input id="pw" type="password" placeholder="Password" autocomplete="current-password"><button id="li">Sign in</button><p class="m" id="lm"></p></div>
+<div id="app" hidden>
+<header><b>Katic Media admin</b><nav><button data-t="orders" class="on">Orders</button><button data-t="briefs">Briefs</button><button data-t="shop">Shop</button><button data-t="pricing">Pricing</button><button data-t="leads">Leads</button><button data-t="files">Project files</button></nav><button class="g" id="lo">Sign out</button></header>
+<main>
+<section id="orders"></section><section id="leads" hidden></section>
+<section id="briefs" hidden>
+ <div class="c"><b>Share the brief with a client</b><p class="m" style="margin:4px 0 10px">Anyone with the link can fill it in from any phone or computer. Their answers land in the list below.</p>
+ <div class="r" style="justify-content:flex-start;margin-bottom:10px"><input id="bsite" placeholder="Your website address, e.g. https://katicmedia.com" style="flex:1;min-width:260px"></div>
+ <div class="r" style="justify-content:flex-start"><select id="bs"></select><input id="bn" placeholder="Business name (optional)"><input id="bw" placeholder="Contact name (optional)"><input id="bp" placeholder="Phone (optional)"></div>
+ <p class="m" id="bk" style="margin:10px 0 6px;word-break:break-all"></p>
+ <div class="r" style="justify-content:flex-start"><button id="bcopy">Copy link</button><button class="g" id="bwa">Send on WhatsApp</button><button class="g" id="bem">Send by email</button><button class="g" id="bop">Open the form</button></div>
+ <p class="m" style="margin-top:12px">Quick links for each service</p><div id="bshare"></div></div>
+ <div id="bl"></div>
+</section>
+<section id="pricing" hidden>
+ <div class="c"><b id="rh">Add a pricing plan</b>
+ <div class="r" style="justify-content:flex-start;margin-top:10px"><input id="rc" list="cats" placeholder="Service category e.g. Branding"><datalist id="cats"></datalist><input id="rn" placeholder="Plan name e.g. Growth"><input id="rp" type="number" min="0" placeholder="Price in UGX (0 = custom quote)"><input id="ru" placeholder="Per, e.g. / month or once" value="once"></div>
+ <div class="r" style="justify-content:flex-start;margin-top:10px"><textarea id="rf" placeholder="What is included, one item per line"></textarea></div>
+ <div class="r" style="justify-content:flex-start;margin-top:10px"><label><input type="checkbox" id="rpop"> "Most popular" badge</label><input id="ro" type="number" placeholder="Order (optional)" style="width:150px"><button id="ra">Add plan</button><button class="g" id="rx" hidden>Cancel</button></div>
+ <p class="m" id="rm" style="margin-top:8px">A new category appears as a new tab on the website. Plans in a category are shown in order.</p></div><div id="rl"></div>
+</section>
+<section id="shop" hidden>
+ <div class="c"><b id="ph">Add a product</b><div class="r" style="justify-content:flex-start;margin-top:10px"><input id="pn" placeholder="Product name"><input id="pp" type="number" min="0" placeholder="Price (UGX)"><input id="ps" placeholder="Sizes e.g. S,M,L,XL" value="S,M,L,XL"><input id="pc" placeholder="Colours e.g. Black, White, Navy blue=#001f54"><input id="pso" placeholder="Sold out e.g. Navy, XL (optional)"></div>
+ <div id="cp2" style="margin-top:10px"></div>
+ <div class="r" style="justify-content:flex-start;margin-top:10px"><textarea id="pd" placeholder="Description (optional)"></textarea><input type="file" id="pf" accept="image/*"></div>
+ <div class="r" style="justify-content:flex-start;margin-top:10px"><button id="pa">Add product</button><button class="g" id="pcx" hidden>Cancel</button></div>
+ <p class="m" id="pm" style="margin-top:8px">Leave sizes or colours empty for items that do not have them. Once you add a product, the sample items on the website disappear.</p></div><div id="pl"></div>
+</section>
+<section id="files" hidden>
+ <div class="c"><div class="r" style="justify-content:flex-start"><select id="cs"></select><select id="ss"></select><input type="file" id="fi" multiple accept="image/*,video/mp4,video/webm,application/pdf"><button id="up">Upload</button></div><p class="m" id="um" style="margin-top:8px">Pick a client and service, choose files, then Upload. They appear in that client's popup on the site.</p><div class="gal" id="fl"></div></div>
+</section></main></div>
 <script>
-// ===== SETTINGS: same two values as in index.html =====
-const SUPABASE_URL = "https://xlrwvbitiohlgsiizrrh.supabase.co";       // e.g. "https://abcdxyz.supabase.co"
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inhscnd2Yml0aW9obGdzaWl6cnJoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTUyMzc1OTQsImV4cCI6MjExMDgxMzU5NH0.ouCWdL5qJ0YYvL3VWugscK-Ov1GxXiLn_uN7EC1Ds-w";  // the "anon public" key (never the service_role key)
-// =======================================================
-const $=s=>document.querySelector(s),fmt=n=>"UGX "+Number(n).toLocaleString("en-US");
-const esc=t=>String(t??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const STEPS=["Received","Confirmed","Preparing","Ready or on the way","Completed","Cancelled"],RX=["received","verified","ready","rejected"];
-const SB=(SUPABASE_URL&&SUPABASE_ANON_KEY&&window.supabase)?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
-let me=null,editId=null,products=[];
-const show=id=>{["login","app"].forEach(x=>$("#"+x).hidden=x!==id)};
-async function boot(){
-  if(!SB){show("login");$("#lm").textContent="Not connected yet. Add your Supabase URL and anon key at the top of this file.";return}
-  const {data:{session}}=await SB.auth.getSession();
-  if(!session){show("login");return}
-  const {data:p}=await SB.from("profiles").select("name,is_admin").eq("id",session.user.id).maybeSingle();
-  $("#out").hidden=false;$("#who").textContent=session.user.email;
-  if(!p||!p.is_admin){show("login");$("#lm").textContent="This account is not an admin. Sign out and use an admin account.";return}
-  me=session.user;show("app");loadCategories();loadProducts();startAlerts();
-}
-$("#lf").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);$("#lm").textContent="";
-  if(!SB){return}
-  const {error}=await SB.auth.signInWithPassword({email:f.get("email").trim(),password:f.get("pw")});
-  if(error){$("#lm").textContent="Email or password is incorrect.";return}
-  e.target.reset();boot()};
-$("#out").onclick=async()=>{await SB.auth.signOut();me=null;$("#out").hidden=true;$("#who").textContent="";show("login")};
-$("#tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;
-  document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  ["products","orders","rx","careers","offers"].forEach(t=>$("#t-"+t).hidden=t!==b.dataset.t);
-  ({products:loadProducts,orders:loadOrders,rx:loadRx,careers:loadCareers,offers:loadOffers})[b.dataset.t]()};
+/* Paste the same Project URL and anon key you used in index.html */
+const CFG={sbUrl:'https://pzwngmvrvdsxbopbxbpo.supabase.co',sbKey:'sb_publishable_aBCsv90Z31D2sFxUjKDOYQ_vtt1G4E8'};
+let CLIENTS=[["believe", "Believe Pharmacy"], ["cafa", "Cafa Treats"], ["adis", "Adi’s Spot"], ["kersburg", "Kersburg"], ["accentuate", "Accentuate Health Tech"], ["wolbrin", "Wolbrin Pharma Limited"], ["mic", "MIC Diabetes Foundation"], ["nyero", "Nyero Foundation"], ["crafted", "Crafted in Christ"], ["banking", "Banking On It"], ["lamcon", "Lamcon Investment Ltd"], ["rentcare", "RentCare"], ["idb", "iDB Consults Ltd."], ["emrich", "Emrich Consultants"], ["davema", "Davema"], ["nasho", "Nasho Computers"], ["wonderworld", "Wonderworld Enterprises"], ["lamaro", "Lamaro Studio"], ["aol", "AOL Fashions"], ["usafe", "USAFE"], ["meteor", "Meteor Solutions Limited"], ["daluo", "Da Luo Pride"], ["weng", "Weng Gadgets"], ["doona", "Doona"], ["kumalo", "Kumalo Sports"]];
+const SERVICES=["Branding", "Digital marketing", "Websites", "Content", "Campaigns", "Advisory & training"],STATUS={new:'Received',confirmed:'Confirmed',in_production:'In production',ready:'Ready for pickup',delivered:'Delivered',cancelled:'Cancelled'};
+const $=s=>document.querySelector(s),esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const sb=CFG.sbUrl&&window.supabase?supabase.createClient(CFG.sbUrl,CFG.sbKey):null;
+if(!sb)$('#lm').textContent='Add your Supabase URL and anon key at the top of this file.';
+const show=b=>{$('#login').hidden=b;$('#app').hidden=!b};
+async function boot(){if(!sb)return;const{data:{session}}=await sb.auth.getSession();if(!session)return show(false);
+ const{data,error}=await sb.from('admins').select('user_id').eq('user_id',session.user.id).maybeSingle();
+ if(error||!data){const m=error?'Could not check admin status: '+error.message:'Signed in as '+session.user.email+' ('+session.user.id+'), but this account is not in the admins table.';await sb.auth.signOut();$('#lm').textContent=m;return show(false)}
+ show(true);loadOrders();newCount()}
+$('#li').onclick=async()=>{if(!sb)return;const{error}=await sb.auth.signInWithPassword({email:$('#em').value.trim(),password:$('#pw').value});if(error)$('#lm').textContent=error.message;else boot()};
+$('#lo').onclick=async()=>{await sb.auth.signOut();show(false)};
+document.querySelector('nav').onclick=e=>{const t=e.target.dataset.t;if(!t)return;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b==e.target));['orders','briefs','shop','pricing','leads','files'].forEach(x=>$('#'+x).hidden=x!=t);({orders:loadOrders,briefs:loadBriefs,shop:loadShop,pricing:loadPricing,leads:loadLeads,files:loadFiles})[t]()};
+const wa=p=>{let d=String(p).replace(/\D/g,'');if(d.startsWith('0'))d='256'+d.slice(1);return 'https://wa.me/'+d};
+async function loadOrders(){const{data,error}=await sb.from('orders').select('*').order('created_at',{ascending:false}).limit(200);
+ $('#orders').innerHTML=error?'<p class="m">'+esc(error.message)+'</p>':(data.length?data.map(o=>`<div class="c"><div class="r"><div><b>${esc(o.ref)}</b> <small>${new Date(o.created_at).toLocaleString()}</small><br>${esc(o.name)} · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a> · <a href="${wa(o.phone)}" target="_blank" rel="noopener">WhatsApp</a></div><select data-id="${o.id}">${Object.entries(STATUS).map(([k,v])=>`<option value="${k}" ${k==o.status?'selected':''}>${v}</option>`).join('')}</select></div><p class="m" style="margin-top:8px">${(o.items||[]).map(i=>`${i.qty} × ${esc(i.name)} (${esc(i.size)})`).join(', ')} · <b style="color:var(--tx)">UGX ${Number(o.total).toLocaleString()}</b></p></div>`).join(''):'<p class="m">No orders yet.</p>')}
+$('#orders').onchange=async e=>{const id=e.target.dataset.id;if(!id)return;const{error}=await sb.from('orders').update({status:e.target.value}).eq('id',id);e.target.style.outline=error?'2px solid red':'2px solid #30d158';setTimeout(()=>e.target.style.outline='',1200)};
+async function loadLeads(){const{data,error}=await sb.from('leads').select('*').order('created_at',{ascending:false}).limit(200);
+ $('#leads').innerHTML=error?'<p class="m">'+esc(error.message)+'</p>':(data.length?data.map(l=>`<div class="c"><div class="r"><b>${l.kind=='contact'?'Message':'Needs assessment'} · ${esc(l.name||'Visitor')}</b><small>${new Date(l.created_at).toLocaleString()}</small></div><p class="m">${esc(l.contact||'')}</p>${l.message?'<p>'+esc(l.message)+'</p>':''}${l.data?'<p class="m" style="margin-top:6px">'+Object.entries(l.data).filter(([k])=>!['name','contact','biz'].includes(k)).map(([k,v])=>esc(k)+': '+esc([].concat(v).join(', '))).join('<br>')+'</p>':''}</div>`).join(''):'<p class="m">No leads yet.</p>')}
+/* The client list is read from index.html, so every client you add to the site shows up here automatically */
+function fillClients(){const v=$('#cs').value;$('#cs').innerHTML=CLIENTS.map(c=>`<option value="${c[0]}">${esc(c[1])}</option>`).join('');if(v)$('#cs').value=v}
+async function loadClients(){try{const t=await(await fetch('index.html',{cache:'no-store'})).text(),i=t.indexOf('const CL=['),j=t.indexOf('];',i),out=[...t.slice(i,j).matchAll(/\{k:'(\w+)',n:'([^']+)'/g)].map(m=>[m[1],m[2]]);if(out.length){CLIENTS=out;fillClients();if(!$('#files').hidden)loadFiles()}}catch(e){}}
+fillClients();$('#ss').innerHTML=SERVICES.map(s=>`<option>${s}</option>`).join('');
+$('#cs').onchange=$('#ss').onchange=()=>loadFiles();
+const kind=u=>/\.(mp4|webm|mov)$/i.test(u)?'v':/\.pdf$/i.test(u)?'p':'i';
+async function loadFiles(){const{data}=await sb.from('project_files').select('*').eq('client_key',$('#cs').value).eq('service',$('#ss').value).order('created_at');
+ $('#fl').innerHTML=(data||[]).map(f=>`<div>${{v:`<video src="${esc(f.url)}#t=0.5" muted></video>`,p:'PDF',i:`<img src="${esc(f.url)}" alt="" loading="lazy">`}[kind(f.url)]}<button data-id="${f.id}" data-p="${esc(f.path||'')}">Delete</button></div>`).join('')||'<small>No files yet for this client and service.</small>'}
+$('#fl').onclick=async e=>{const id=e.target.dataset.id;if(!id||!confirm('Delete this file?'))return;if(e.target.dataset.p)await sb.storage.from('work').remove([e.target.dataset.p]);await sb.from('project_files').delete().eq('id',id);loadFiles()};
+async function shrink(f){if(!f.type.startsWith('image/')||/svg|gif/.test(f.type))return f;const bm=await createImageBitmap(f),k=Math.min(1,1800/Math.max(bm.width,bm.height));if(k==1&&f.size<1.5e6)return f;const c=document.createElement('canvas');c.width=Math.round(bm.width*k);c.height=Math.round(bm.height*k);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);return new Promise(r=>c.toBlob(b=>r(new File([b],f.name.replace(/\.\w+$/,'')+'.webp',{type:'image/webp'})),'image/webp',.85))}
+$('#up').onclick=async()=>{const fs=[...$('#fi').files],cl=$('#cs').value,sv=$('#ss').value;if(!fs.length)return $('#um').textContent='Choose one or more files first.';
+ let ok=0;for(const f0 of fs){$('#um').textContent=`Uploading ${ok+1} of ${fs.length}…`;const f=await shrink(f0),path=`${cl}/${sv.toLowerCase().replace(/\W+/g,'-')}/${Date.now()}-${f.name.replace(/[^\w.-]+/g,'_')}`;
+  const up=await sb.storage.from('work').upload(path,f,{contentType:f.type});if(up.error){$('#um').textContent='Upload failed: '+up.error.message;return}
+  const url=sb.storage.from('work').getPublicUrl(path).data.publicUrl;await sb.from('project_files').insert({client_key:cl,service:sv,url,path,name:f0.name});ok++}
+ $('#um').textContent=`Done. ${ok} file${ok>1?'s':''} uploaded.`;$('#fi').value='';loadFiles()};
+let editId=null,PRODS=[];
+let CI={};const cnames=()=>$('#pc').value.split(',').map(x=>x.split('=')[0].trim()).filter(Boolean);
+function drawCP(){const n=cnames();$('#cp2').innerHTML=n.length?'<p class="m">Optional: add a photo for each colour. On the shop, the picture changes when a customer picks that colour.</p>'+n.map(c=>`<div class="r" style="justify-content:flex-start;gap:10px;margin-top:6px"><b style="min-width:96px">${esc(c)}</b>${CI[c]?`<img src="${esc(CI[c].url)}" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px">`:''}<input type="file" accept="image/*" data-c="${esc(c)}"></div>`).join(''):''}
+$('#pc').onchange=drawCP;
+function resetForm(){editId=null;CI={};drawCP();['#pn','#pp','#pd','#pc','#pso','#pf'].forEach(x=>$(x).value='');$('#ps').value='S,M,L,XL';$('#pa').textContent='Add product';$('#pcx').hidden=true;$('#ph').textContent='Add a product'}
+async function loadShop(){const{data,error}=await sb.from('products').select('*').order('sort').order('created_at',{ascending:false});PRODS=data||[];
+ $('#pl').innerHTML=error?'<p class="m">'+esc(error.message)+'</p>':(PRODS.length?PRODS.map(p=>`<div class="c"><div class="r"><div style="display:flex;gap:12px;align-items:center">${p.image_url?`<img src="${esc(p.image_url)}" alt="" style="width:64px;height:64px;object-fit:cover;border-radius:12px">`:''}<div><b>${esc(p.name)}</b><br><small>UGX ${Number(p.price).toLocaleString()}${p.sizes?' · Sizes: '+esc(p.sizes):''}${p.colors?' · Colours: '+esc(p.colors):''}${p.soldout?' · Sold out: '+esc(p.soldout):''}${p.active?'':' · hidden'}</small>${p.description?'<br><small>'+esc(p.description.slice(0,90))+(p.description.length>90?'…':'')+'</small>':''}</div></div><div><button class="g" data-act="edit" data-id="${p.id}">Edit</button><button class="g" data-act="tog" data-id="${p.id}" data-a="${p.active}">${p.active?'Hide':'Show'}</button><button class="g" data-act="del" data-id="${p.id}" data-p="${esc(p.path||'')}">Delete</button></div></div></div>`).join(''):'<p class="m">No products yet. The website is showing sample items.</p>')}
+$('#pl').onclick=async e=>{const id=e.target.dataset.id,a=e.target.dataset.act;if(!id)return;
+ if(a=='edit'){const p=PRODS.find(x=>x.id==id);if(!p)return;editId=id;$('#pn').value=p.name;$('#pp').value=p.price;$('#ps').value=p.sizes||'';$('#pc').value=p.colors||'';$('#pso').value=p.soldout||'';CI=p.color_images||{};drawCP();$('#pd').value=p.description||'';$('#pf').value='';$('#pa').textContent='Save changes';$('#pcx').hidden=false;$('#ph').textContent='Editing: '+p.name;$('#pm').textContent='Choose a new photo only if you want to replace the current one.';scrollTo({top:0,behavior:'smooth'});return}
+ if(a=='tog')await sb.from('products').update({active:e.target.dataset.a!='true'}).eq('id',id);
+ if(a=='del'){if(!confirm('Delete this product?'))return;const dp=PRODS.find(x=>x.id==id)||{},ps=[dp.path,...Object.values(dp.color_images||{}).map(x=>x.path)].filter(Boolean);if(ps.length)await sb.storage.from('work').remove(ps);await sb.from('products').delete().eq('id',id);if(editId==id)resetForm()}
+ loadShop()};
+$('#pcx').onclick=()=>{resetForm();$('#pm').textContent=''};
+$('#pa').onclick=async()=>{const n=$('#pn').value.trim(),pr=Number($('#pp').value),f0=$('#pf').files[0];if(!n||!pr)return $('#pm').textContent='Enter a name and a price.';
+ let url=null,path=null;if(f0){$('#pm').textContent='Uploading photo…';const f=await shrink(f0);path=`shop/${Date.now()}-${f.name.replace(/[^\w.-]+/g,'_')}`;const up=await sb.storage.from('work').upload(path,f,{contentType:f.type});if(up.error)return $('#pm').textContent='Upload failed: '+up.error.message;url=sb.storage.from('work').getPublicUrl(path).data.publicUrl}
+ const names=cnames(),ci={},rm=[];names.forEach(c=>{if(CI[c])ci[c]=CI[c]});Object.keys(CI).forEach(c=>{if(!names.includes(c)&&CI[c].path)rm.push(CI[c].path)});
+ for(const inp of document.querySelectorAll('#cp2 input[type=file]')){const g=inp.files[0];if(!g)continue;$('#pm').textContent='Uploading '+inp.dataset.c+' photo…';const f=await shrink(g),c=inp.dataset.c,pp=`shop/${Date.now()}-${c.toLowerCase().replace(/\W+/g,'-')}-${f.name.replace(/[^\w.-]+/g,'_')}`;const u2=await sb.storage.from('work').upload(pp,f,{contentType:f.type});if(u2.error)return $('#pm').textContent='Upload failed: '+u2.error.message;if(ci[c]&&ci[c].path)rm.push(ci[c].path);ci[c]={url:sb.storage.from('work').getPublicUrl(pp).data.publicUrl,path:pp}}
+ const row={name:n,price:pr,sizes:$('#ps').value.trim()||null,colors:$('#pc').value.trim()||null,soldout:$('#pso').value.trim()||null,description:$('#pd').value.trim()||null,color_images:ci};if(url){row.image_url=url;row.path=path}
+ let error;
+ if(editId){const old=PRODS.find(x=>x.id==editId);({error}=await sb.from('products').update(row).eq('id',editId));if(!error&&url&&old&&old.path)await sb.storage.from('work').remove([old.path])}
+ else({error}=await sb.from('products').insert(row));
+ if(error){$('#pm').textContent=error.message;return}
+ if(rm.length)await sb.storage.from('work').remove(rm);
+ $('#pm').textContent=editId?'Saved. Your shop is updated.':'Added. It is now live in your shop.';resetForm();loadShop()};
+const DEFAULT_PLANS=[{"category": "Digital marketing", "name": "Starter", "price": 1500000, "unit": "/ month", "features": "2 social channels\n12 posts a month\nMonthly report", "popular": false, "sort": 10}, {"category": "Digital marketing", "name": "Growth", "price": 3500000, "unit": "/ month", "features": "4 channels + paid ads\n24 posts a month\nWeekly optimisation\nSearch engine basics", "popular": true, "sort": 11}, {"category": "Digital marketing", "name": "Scale", "price": 7000000, "unit": "/ month", "features": "Full-funnel strategy\nAd budget management\nDedicated manager\nWeekly strategy calls", "popular": false, "sort": 12}, {"category": "Branding", "name": "Essentials", "price": 2000000, "unit": "once", "features": "Logo + 2 variations\nColour & type\nMini brand guide", "popular": false, "sort": 20}, {"category": "Branding", "name": "Full identity", "price": 6000000, "unit": "once", "features": "Strategy workshop\nComplete visual system\nStationery & social kit\nBrand guidelines", "popular": true, "sort": 21}, {"category": "Branding", "name": "Brand management", "price": 3000000, "unit": "/ month", "features": "Asset upkeep\nBrand audits\nDesign on demand", "popular": false, "sort": 22}, {"category": "Websites", "name": "Landing page", "price": 2500000, "unit": "once", "features": "1 page, fully responsive\nContact form\nBasic SEO", "popular": false, "sort": 30}, {"category": "Websites", "name": "Business site", "price": 6000000, "unit": "once", "features": "Up to 8 pages\nCustom design\nCMS included\nAnalytics", "popular": true, "sort": 31}, {"category": "Websites", "name": "E-commerce", "price": 12000000, "unit": "once", "features": "Online store\nMobile money & cards\nProduct setup\nTraining", "popular": false, "sort": 32}, {"category": "Content", "name": "Lite", "price": 1200000, "unit": "/ month", "features": "8 content pieces\nContent calendar\n1 platform", "popular": false, "sort": 40}, {"category": "Content", "name": "Pro", "price": 2800000, "unit": "/ month", "features": "20 content pieces\nPhoto or video shoot\n3 platforms", "popular": true, "sort": 41}, {"category": "Content", "name": "Studio", "price": 5500000, "unit": "/ month", "features": "40+ pieces\nMonthly shoot day\nCommunity management", "popular": false, "sort": 42}, {"category": "Advisory & training", "name": "Workshop", "price": 1500000, "unit": "/ session", "features": "Half-day, up to 15 people\nCustom topic\nWorkbook", "popular": false, "sort": 50}, {"category": "Advisory & training", "name": "Advisory", "price": 4000000, "unit": "/ month", "features": "2 strategy sessions\nBusiness model review\nOn-call support", "popular": true, "sort": 51}, {"category": "Advisory & training", "name": "Team program", "price": 9000000, "unit": "once", "features": "6-week program\nUp to 30 people\nCertificates & follow-up", "popular": false, "sort": 52}];
+let PLANS=[],rEdit=null;
+function resetPlan(){rEdit=null;['#rc','#rn','#rp','#rf','#ro'].forEach(x=>$(x).value='');$('#ru').value='once';$('#rpop').checked=false;$('#ra').textContent='Add plan';$('#rx').hidden=true;$('#rh').textContent='Add a pricing plan'}
+async function loadPricing(){const{data,error}=await sb.from('rate_plans').select('*').order('sort').order('created_at');PLANS=data||[];
+ $('#cats').innerHTML=[...new Set(PLANS.map(p=>p.category))].map(c=>`<option value="${esc(c)}">`).join('');
+ if(error){$('#rl').innerHTML='<p class="m">'+esc(error.message)+'</p>';return}
+ if(!PLANS.length){$('#rl').innerHTML='<div class="c"><p>No prices saved yet, so the website shows its built-in prices.</p><p class="m" style="margin:6px 0 12px">Import them here to start editing them. Do this before adding your own plans, because adding a plan first would replace the built-in prices with just that plan.</p><button id="ri">Import the current website prices</button></div>';return}
+ const cats=[...new Set(PLANS.map(p=>p.category))];
+ $('#rl').innerHTML=cats.map(c=>`<h2 style="font-size:18px;margin:18px 4px 8px">${esc(c)}</h2>`+PLANS.filter(p=>p.category==c).map(p=>`<div class="c"><div class="r"><div><b>${esc(p.name)}</b>${p.popular?' <small>· Most popular</small>':''}${p.active?'':' <small>· hidden</small>'}<br><small>${p.price?'UGX '+Number(p.price).toLocaleString()+' '+esc(p.unit):'Custom quote'} · ${p.features.split('\n').filter(Boolean).length} items · order ${p.sort}</small></div><div><button class="g" data-act="edit" data-id="${p.id}">Edit</button><button class="g" data-act="tog" data-id="${p.id}" data-a="${p.active}">${p.active?'Hide':'Show'}</button><button class="g" data-act="del" data-id="${p.id}">Delete</button></div></div></div>`).join('')).join('')}
+$('#rl').onclick=async e=>{
+ if(e.target.id=='ri'){const{error}=await sb.from('rate_plans').insert(DEFAULT_PLANS);$('#rm').textContent=error?error.message:'Imported. Your website now reads these prices.';return loadPricing()}
+ const id=e.target.dataset.id,a=e.target.dataset.act;if(!id)return;
+ if(a=='edit'){const p=PLANS.find(x=>x.id==id);if(!p)return;rEdit=id;$('#rc').value=p.category;$('#rn').value=p.name;$('#rp').value=p.price;$('#ru').value=p.unit;$('#rf').value=p.features;$('#rpop').checked=p.popular;$('#ro').value=p.sort;$('#ra').textContent='Save changes';$('#rx').hidden=false;$('#rh').textContent='Editing: '+p.name;scrollTo({top:0,behavior:'smooth'});return}
+ if(a=='tog')await sb.from('rate_plans').update({active:e.target.dataset.a!='true'}).eq('id',id);
+ if(a=='del'){if(!confirm('Delete this plan?'))return;await sb.from('rate_plans').delete().eq('id',id);if(rEdit==id)resetPlan()}
+ loadPricing()};
+$('#rx').onclick=()=>{resetPlan();$('#rm').textContent=''};
+$('#ra').onclick=async()=>{const cat=$('#rc').value.trim(),name=$('#rn').value.trim();if(!cat||!name)return $('#rm').textContent='Enter a category and a plan name.';
+ const row={category:cat,name,price:Math.round(Number($('#rp').value)||0),unit:$('#ru').value.trim()||'once',features:$('#rf').value.split('\n').map(x=>x.trim()).filter(Boolean).join('\n'),popular:$('#rpop').checked};
+ if($('#ro').value!=='')row.sort=Number($('#ro').value);else if(!rEdit){const same=PLANS.filter(p=>p.category==cat);row.sort=same.length?Math.max(...same.map(p=>p.sort))+1:(PLANS.length?Math.max(...PLANS.map(p=>p.sort))+10:10)}
+ const{error}=await(rEdit?sb.from('rate_plans').update(row).eq('id',rEdit):sb.from('rate_plans').insert(row));
+ if(error){$('#rm').textContent=error.message;return}
+ $('#rm').textContent=rEdit?'Saved. The website is updated.':'Added. It is now live on the website.';resetPlan();loadPricing()};
+/* ===== Client briefs ===== */
+const BST={new:'New',reviewing:'Reviewing',proposal_sent:'Proposal sent',won:'Won',closed:'Closed'};
+const SVL=[['Any service (general link)',''],['Branding & identity','branding'],['Digital marketing','digital'],['Website design','websites'],['Content management','content'],['Campaigns','campaigns'],['Advisory & training','advisory']];
+let SITE='';try{SITE=localStorage.getItem('km_site')||''}catch(e){}
+if(!SITE&&/^https?:/i.test(location.href))SITE=location.href.replace(/[?#].*$/,'').replace(/[^/]*$/,'');
+$('#bsite').value=SITE;
+const siteBase=()=>{let s=($('#bsite').value||'').trim();if(!s)return '';if(!/^https?:\/\//i.test(s))s='https://'+s;return s.replace(/\/[^/]*\.html.*$/i,'').replace(/\/+$/,'')+'/'};
+const bURL=s=>siteBase()+'brief.html'+(s?'?s='+s:'');
+let BRS=[];
+SVL.forEach(([n,s])=>$('#bs').insertAdjacentHTML('beforeend',`<option value="${s}">${esc(n)}</option>`));
+function bLink(){const q=new URLSearchParams();if($('#bs').value)q.set('s',$('#bs').value);[['biz','#bn'],['who','#bw'],['phone','#bp']].forEach(([k,id])=>{const v=$(id).value.trim();if(v)q.set(k,v)});const qs=q.toString();return siteBase()+'brief.html'+(qs?'?'+qs:'')}
+const bMsg=u=>'Hello'+($('#bw').value.trim()?' '+$('#bw').value.trim():'')+', please fill in this short project brief so Katic Media can prepare the right proposal for you: '+u;
+function drawQuick(){$('#bshare').innerHTML=SVL.map(([n,s])=>`<div class="r" style="margin:6px 0"><span>${esc(n)}<br><small>${esc(bURL(s))}</small></span><span><button class="g" data-copy="${esc(bURL(s))}">Copy</button><button class="g" data-wa="${esc(bURL(s))}">WhatsApp</button></span></div>`).join('')}
+const showLink=()=>{$('#bk').textContent=siteBase()?bLink():'Type your website address above first, so the link works when you send it.'};
+$('#bsite').addEventListener('input',()=>{try{localStorage.setItem('km_site',$('#bsite').value.trim())}catch(e){}showLink();drawQuick()});
+['#bs','#bn','#bw','#bp'].forEach(id=>$(id).addEventListener('input',showLink));showLink();
+const cp=async(u,btn)=>{const o=btn.textContent;try{await navigator.clipboard.writeText(u);btn.textContent='Copied'}catch(x){prompt('Copy this link',u)}setTimeout(()=>btn.textContent=o,1500)};
+$('#bcopy').onclick=e=>cp(bLink(),e.target);
+$('#bwa').onclick=()=>{const u=bLink();let d=$('#bp').value.replace(/\D/g,'');if(d.startsWith('0'))d='256'+d.slice(1);window.open('https://wa.me/'+d+'?text='+encodeURIComponent(bMsg(u)),'_blank')};
+$('#bem').onclick=()=>{const u=bLink();location.href='mailto:?subject='+encodeURIComponent('Your project brief for Katic Media')+'&body='+encodeURIComponent(bMsg(u))};
+$('#bop').onclick=()=>window.open(bLink(),'_blank');
+drawQuick();
+$('#bshare').onclick=async e=>{const u=e.target.dataset.copy,w=e.target.dataset.wa;if(u)cp(u,e.target);if(w)window.open('https://wa.me/?text='+encodeURIComponent('Hello, please fill in this short project brief so Katic Media can prepare the right proposal for you: '+w),'_blank')};
+async function newCount(){if(!sb)return;const{count}=await sb.from('briefs').select('id',{count:'exact',head:true}).eq('status','new');const b=document.querySelector('nav button[data-t=briefs]');b.textContent=count?'Briefs ('+count+' new)':'Briefs'}
+setInterval(()=>{newCount();if(!$('#briefs').hidden)loadBriefs()},60000);
+function bDoc(b){const m=b.data||{},e=esc,secs=m.sections||[];return `<!DOCTYPE html><html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Client brief</title><style>@page{margin:18mm}body{font-family:Calibri,Arial,sans-serif;color:#1d1d1f;font-size:11pt}h1{font-size:24pt;margin:0 0 4pt;color:#0b6b52}h2{font-size:13pt;background:#e6f7f1;padding:6pt 8pt;margin:16pt 0 6pt;color:#0b6b52}table{width:100%;border-collapse:collapse}td{border:1px solid #cfcfd4;padding:6pt 8pt;vertical-align:top}td.q{width:38%;background:#f5f5f7;font-weight:bold}.m{color:#6e6e73;font-size:10pt}</style></head><body><h1>Client Brief</h1><p class="m">Katic Media · ${e(new Date(b.created_at).toLocaleDateString())} · Ref ${e(b.ref)}</p><table><tr><td class="q">Business</td><td>${e(b.business)}</td></tr><tr><td class="q">Contact</td><td>${e(b.contact_name||'')} · ${e(b.phone||'')}${b.email?' · '+e(b.email):''}</td></tr><tr><td class="q">Services</td><td>${e((b.services||[]).join(', '))}</td></tr></table>${secs.map(s=>`<h2>${e(s.t)}</h2><table>${s.items.map(i=>`<tr><td class="q">${e(i.l)}</td><td>${e(i.a).replace(/\n/g,'<br>')}</td></tr>`).join('')}</table>`).join('')}</body></html>`}
+function bPrint(b){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);f.contentDocument.open();f.contentDocument.write(bDoc(b));f.contentDocument.close();setTimeout(()=>{f.contentWindow.focus();f.contentWindow.print();setTimeout(()=>f.remove(),2000)},400)}
+async function loadBriefs(){const{data,error}=await sb.from('briefs').select('*').order('created_at',{ascending:false}).limit(200);BRS=data||[];newCount();
+ $('#bl').innerHTML=error?'<p class="m">'+esc(error.message)+'</p>':(BRS.length?BRS.map(b=>`<div class="c" data-id="${b.id}"><div class="r"><div><b>${esc(b.business)}</b> <small>· ${esc(b.ref)} · ${new Date(b.created_at).toLocaleString()}</small><br>${esc(b.contact_name||'')} · <a href="tel:${esc(b.phone||'')}">${esc(b.phone||'')}</a> · <a href="${wa(b.phone||'')}" target="_blank" rel="noopener">WhatsApp</a>${b.email?' · <a href="mailto:'+esc(b.email)+'">'+esc(b.email)+'</a>':''}<br><small>${esc((b.services||[]).join(' · '))}</small></div><select data-st="${b.id}">${Object.entries(BST).map(([k,v])=>`<option value="${k}" ${k==b.status?'selected':''}>${v}</option>`).join('')}</select></div><div class="r" style="justify-content:flex-start;margin-top:8px"><button class="g" data-act="view">View answers</button><button class="g" data-act="pdf">Download PDF</button><button class="g" data-act="del">Delete</button></div><div class="bdy" hidden></div></div>`).join(''):'<p class="m">No briefs yet. Send a client the link above.</p>')}
+$('#bl').onchange=async e=>{const id=e.target.dataset.st;if(!id)return;const{error}=await sb.from('briefs').update({status:e.target.value}).eq('id',id);e.target.style.outline=error?'2px solid red':'2px solid #30d158';setTimeout(()=>e.target.style.outline='',1200);newCount()};
+$('#bl').onclick=async e=>{const a=e.target.dataset.act;if(!a)return;const card=e.target.closest('[data-id]'),b=BRS.find(x=>x.id==card.dataset.id);if(!b)return;
+ if(a=='pdf')dlPdf({business:b.business,contact_name:b.contact_name,phone:b.phone,email:b.email,services:b.services||[],sections:(b.data||{}).sections||[]},b.ref,new Date(b.created_at).toLocaleDateString(),false,e.target,()=>bPrint(b));
+ if(a=='view'){const d=card.querySelector('.bdy');if(d.hidden&&!d.innerHTML)d.innerHTML=((b.data||{}).sections||[]).map(s=>`<h2 style="font-size:15px;margin:14px 0 6px">${esc(s.t)}</h2>`+s.items.map(i=>`<p style="margin:6px 0"><small>${esc(i.l)}</small><br>${esc(i.a).replace(/\n/g,'<br>')}</p>`).join('')).join('');d.hidden=!d.hidden;e.target.textContent=d.hidden?'View answers':'Hide answers'}
+ if(a=='del'){if(!confirm('Delete this brief?'))return;await sb.from('briefs').delete().eq('id',b.id);loadBriefs()}};
+/* ===== PDF download (the PDF tool loads only when someone downloads) ===== */
+const LOGO_PNG='data:image/png;base64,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';
+const PDFLIB='https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';
+const loadPdf=()=>window.jspdf?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src=PDFLIB;s.onload=ok;s.onerror=()=>no(new Error('Could not load the PDF tool'));document.head.appendChild(s)});
+const pc=t=>String(t??'').replace(/[\u2018\u2019]/g,"'").replace(/[\u201C\u201D]/g,'"').replace(/[\u2013\u2014]/g,'-').replace(/\u2026/g,'...').replace(/[^\n\x20-\x7E\u00A0-\u00FF]/g,'');
+async function briefPdf(m,ref,date,blank){
+ await loadPdf();const{jsPDF}=window.jspdf,d=new jsPDF({unit:'mm',format:'a4'}),W=210,M=16,CW=W-2*M,LH=pt=>pt*0.3528*1.38,G=[11,107,82],T=[29,29,31],S=[110,110,115];let y=0;
+ const top=()=>{d.setFillColor(18,184,134);d.rect(0,0,W,5,'F')};
+ const need=h=>{if(y+h>283){d.addPage();top();y=16}};
+ const set=(size,style,col)=>{d.setFont('helvetica',style);d.setFontSize(size);d.setTextColor(...col)};
+ const lines=(txt,w,size,style)=>{d.setFont('helvetica',style);d.setFontSize(size);return d.splitTextToSize(pc(txt),w)};
+ const write=(ls,x,size,style,col)=>{set(size,style,col);ls.forEach(l=>{need(LH(size));d.text(l,x,y+3.6);y+=LH(size)})};
+ top();try{d.addImage(LOGO_PNG,'PNG',M,11,17,13.5)}catch(e){}
+ set(20,'bold',T);d.text('Client Brief',M+21,19);set(9,'normal',S);d.text(pc('Katic Media | Gulu, Uganda | '+date+(ref?' | Ref '+ref:'')),M+21,25);y=35;
+ if(!blank){[['Business',m.business],['Contact',[m.contact_name,m.phone,m.email].filter(Boolean).join('   |   ')],['Services',(m.services||[]).join(', ')]].forEach(([k,v])=>{const L=lines(v||'-',CW-30,11,'normal');need(LH(11)*L.length+3);set(8.5,'bold',S);d.text(k.toUpperCase(),M,y+3.6);write(L,M+30,11,'normal',T);y+=2.5});y+=3}
+ else{write(lines('Please fill in what applies to you and send it back to Katic Media on WhatsApp (+256 776 570 086) or at katicconsult@gmail.com.',CW,10.5,'normal'),M,10.5,'normal',T);y+=4}
+ (m.sections||[]).forEach(sec=>{need(26);d.setFillColor(230,247,241);d.roundedRect(M,y,CW,8,1.5,1.5,'F');set(12,'bold',G);d.text(pc(sec.t),M+3,y+5.6);y+=12;
+  sec.items.forEach(it=>{need(blank?24:18);write(lines(it.l,CW,9,'bold'),M,9,'bold',S);
+   if(blank){d.setDrawColor(200,200,205);d.setLineWidth(.2);d.line(M,y+5.5,M+CW,y+5.5);d.line(M,y+12,M+CW,y+12);y+=14}
+   else{write(lines(it.a||'-',CW,10.5,'normal'),M,10.5,'normal',T);y+=2.5}});
+  y+=3});
+ const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);set(8,'normal',S);d.text(pc('Katic Media | Client brief'+(ref?' | '+ref:'')),M,291);d.text('Page '+i+' of '+n,W-M,291,{align:'right'})}
+ return d}
+async function dlPdf(m,ref,date,blank,btn,fallback){const o=btn&&btn.textContent;if(btn){btn.textContent='Preparing PDF…';btn.disabled=true}
+ try{const d=await briefPdf(m,ref,date,blank);d.save((blank?'Client-Brief-Blank':'Client-Brief-'+(m.business||'form').replace(/[^\w]+/g,'-'))+'.pdf')}
+ catch(e){if(fallback){alert('We could not create the PDF directly. A print window will open, where you can choose Save as PDF.');fallback()}else alert('We could not create the PDF just now. Please check your internet connection and try again.')}
+ finally{if(btn){btn.textContent=o;btn.disabled=false}}}
 
-// ---------- Products ----------
-function shrink(file,max=900){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
-  img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);
-    const x=c.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?res(b):rej(new Error("x")),"image/jpeg",.82)};
-  img.onerror=()=>rej(new Error("x"));img.src=u})}
-const localInput=d=>{const x=new Date(d),z=n=>String(n).padStart(2,"0");return x.getFullYear()+"-"+z(x.getMonth()+1)+"-"+z(x.getDate())+"T"+z(x.getHours())+":"+z(x.getMinutes())};
-let cats=[];
-async function loadCategories(){
-  const {data,error}=await SB.from("categories").select("name").order("sort").order("name");
-  if(error)return;cats=data.map(x=>x.name);
-  const keep=$("#catSel").value;
-  $("#catSel").innerHTML=cats.map(c=>`<option>${esc(c)}</option>`).join("");
-  if(cats.includes(keep))$("#catSel").value=keep;
-  $("#catList").innerHTML=cats.map(c=>`<span class="cchip">${esc(c)}<button type="button" data-cd="${esc(c)}" aria-label="Delete ${esc(c)}">×</button></span>`).join("")}
-$("#catAdd").onclick=async()=>{const v=$("#catNew").value.trim(),m=$("#catM");m.className="msg";if(!v)return;
-  const {error}=await SB.from("categories").insert({name:v,sort:cats.length+1});
-  if(error){m.className="msg e";m.textContent=/duplicate/i.test(error.message)?"That category already exists.":"Could not add the category.";return}
-  $("#catNew").value="";m.className="msg o";m.textContent="Added. You can now pick it for a product.";loadCategories()};
-$("#catList").onclick=async e=>{const n=e.target.dataset.cd;if(!n||!confirm(`Delete the category "${n}"?`))return;const m=$("#catM");
-  const {error}=await SB.from("categories").delete().eq("name",n);
-  if(error){m.className="msg e";m.textContent="That category still has products. Move or delete them first.";return}
-  m.className="msg o";m.textContent="Deleted.";loadCategories()};
-async function loadProducts(){
-  const {data,error}=await SB.from("products").select("*").order("category").order("name");
-  if(error){$("#plist").innerHTML='<p class="msg e">Could not load products.</p>';return}
-  products=data;
-  const low=data.filter(p=>p.active&&p.stock<=5).sort((a,b)=>a.stock-b.stock);
-  $("#lowPanel").hidden=!low.length;
-  $("#lowList").innerHTML=low.map(p=>`<button type="button" class="cchip" data-e="${p.id}" style="cursor:pointer;background:var(--w)">${esc(p.name)} · <b style="color:${p.stock===0?"#d92d20":"inherit"}">${p.stock===0?"out of stock":p.stock+" left"}</b></button>`).join("");
-  const pt=document.querySelector('#tabs [data-t="products"]');if(pt)pt.innerHTML="Products"+(low.length?` <span class="nb">${low.length}</span>`:"");
-  $("#plist").innerHTML=data.length?data.map(p=>`<div class="row ${p.active?"":"off"}">${p.image_url?`<img src="${esc(p.thumb_url||p.image_url)}" alt="" loading="lazy">`:`<div class="ph" title="No photo">–</div>`}
-   <div><b>${esc(p.name)}</b><div class="note">${esc(p.category)} · ${p.sale_price!=null?`<s>${fmt(p.price)}</s> ${fmt(p.sale_price)} (sale)`:fmt(p.price)} · stock ${p.stock}${p.active?"":" · hidden"}</div></div>
-   <div class="acts"><button class="btn sm g" data-e="${p.id}">Edit</button><button class="btn sm g" data-v="${p.id}">${p.active?"Hide":"Show"}</button><button class="btn sm d" data-d="${p.id}">Delete</button></div></div>`).join(""):'<p class="note" style="margin-top:12px">No products yet. Add your first one above.</p>'}
-$("#plist").onclick=async e=>{const t=e.target.dataset;
-  if(t.e){const p=products.find(x=>x.id==t.e),f=$("#pf");editId=p.id;$("#pt").textContent="Edit product";
-    f.name.value=p.name;f.category.value=p.category;f.price.value=p.price;f.stock.value=p.stock;f.description.value=p.description||"";f.salep.value=p.sale_price??"";f.salee.value=p.sale_ends?localInput(p.sale_ends):"";f.active.checked=p.active;
-    $("#pcancel").hidden=false;$("#pm").textContent="Choose a new photo only if you want to replace the current one.";scrollTo({top:0,behavior:"smooth"})}
-  else if(t.v){const p=products.find(x=>x.id==t.v);await SB.from("products").update({active:!p.active}).eq("id",p.id);loadProducts()}
-  else if(t.d){const p=products.find(x=>x.id==t.d);if(confirm(`Delete "${p.name}" permanently?`)){await SB.from("products").delete().eq("id",p.id);loadProducts()}}};
-function resetForm(){editId=null;$("#pf").reset();$("#pt").textContent="Add a product";$("#pcancel").hidden=true;$("#pm").textContent=""}
-$("#pcancel").onclick=resetForm;
-$("#mkThumbs").onclick=async()=>{const m=$("#thM"),todo=products.filter(p=>p.image_url&&!p.thumb_url);
-  if(!todo.length){m.textContent="All photos are already optimized.";return}
-  for(let i=0;i<todo.length;i++){const p=todo[i];m.textContent=`Optimizing ${i+1} of ${todo.length}…`;
-    try{const r=await fetch(p.image_url),blob=await shrink(await r.blob(),420),path=`t-${Date.now()}-${p.id}.jpg`;
-      const up=await SB.storage.from("product-images").upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000"});if(up.error)throw up.error;
-      const u=await SB.from("products").update({thumb_url:SB.storage.from("product-images").getPublicUrl(path).data.publicUrl}).eq("id",p.id);if(u.error)throw u.error}
-    catch(e){m.textContent="Stopped: could not optimize "+p.name+".";return}}
-  m.textContent="Done. Product photos now load faster.";loadProducts()};
-$("#pf").onsubmit=async e=>{e.preventDefault();const f=e.target,m=$("#pm"),btn=$("#psave");m.className="msg";m.textContent="Saving…";btn.disabled=true;
-  try{
-    const row={name:f.name.value.trim(),category:f.category.value,price:parseInt(f.price.value,10)||0,stock:parseInt(f.stock.value,10)||0,active:f.active.checked,description:f.description.value.trim()||null,sale_price:f.salep.value?parseInt(f.salep.value,10):null,sale_ends:f.salee.value?new Date(f.salee.value).toISOString():null};
-    if(row.sale_price!=null&&row.sale_price>=row.price)throw new Error("sale");
-    const file=$("#img").files[0];
-    if(file){const blob=await shrink(file,900),tblob=await shrink(file,420),stamp=Date.now(),path=`p-${stamp}.jpg`,tpath=`t-${stamp}.jpg`;
-      const upt=await SB.storage.from("product-images").upload(tpath,tblob,{contentType:"image/jpeg",cacheControl:"31536000"});if(upt.error)throw upt.error;
-      row.thumb_url=SB.storage.from("product-images").getPublicUrl(tpath).data.publicUrl;
-      const up=await SB.storage.from("product-images").upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000"});if(up.error)throw up.error;
-      row.image_url=SB.storage.from("product-images").getPublicUrl(path).data.publicUrl}
-    const r=editId?await SB.from("products").update(row).eq("id",editId):await SB.from("products").insert(row);
-    if(r.error)throw r.error;
-    resetForm();m.className="msg o";m.textContent="Saved. It is live in the shop.";loadProducts();
-  }catch(err){m.className="msg e";m.textContent=err&&err.message==="sale"?"The sale price must be lower than the normal price.":"Could not save. Check the details and try again."}
-  btn.disabled=false};
-
-// ---------- Orders ----------
-const waNum=p=>{let d=String(p||"").replace(/\D/g,"");if(d.startsWith("0"))d="256"+d.slice(1);return d};
-const first=n=>String(n||"").trim().split(" ")[0]||"there";
-function orderMsg(o,c){
-  const hi=`Hello ${first(c.name)}, `,tail=" Thank you for choosing BELIEVE Pharmacy.";
-  const where=o.address?o.address:(o.branch?o.branch+" branch":"our pharmacy");
-  const t={0:`we have received your order ${o.code} (${fmt(o.total)}).`,1:`your order ${o.code} is confirmed. Please note that confirmed orders cannot be cancelled and goods once sold are not returnable.`,2:`your order ${o.code} is being prepared.`,
-    3:o.address?`your order ${o.code} is on its way to ${where}.`:`your order ${o.code} is ready for collection at ${where}.`,
-    4:`your order ${o.code} is complete.`,5:`your order ${o.code} has been cancelled.`}[o.status];
-  return hi+t+(o.paid||o.status===0||o.status>=4?"":" Total "+fmt(o.total)+".")+tail}
-function rxMsg(r){
-  const hi=`Hello ${first(r.name)}, `,tail=" BELIEVE Pharmacy.";
-  return hi+({received:`we have received your prescription RX-${r.id} and our pharmacist will check it shortly.`,verified:`your prescription RX-${r.id} has been checked. We will confirm availability and the price.`,ready:`your prescription RX-${r.id} is ready for collection or delivery.`,rejected:`we could not accept prescription RX-${r.id}. Please call us so we can help.`}[r.status]||`about your prescription RX-${r.id}.`)+tail}
-const openGroups=new Set(["0","1","2","3"]);
-async function loadOrders(){
-  const {data,error}=await SB.from("orders").select("*").order("created_at",{ascending:false}).limit(300);
-  if(error){$("#olist").innerHTML='<p class="msg e">Could not load orders.</p>';return}
-  const ids=[...new Set(data.map(o=>o.user_id))],pr={};
-  if(ids.length){const {data:ps}=await SB.from("profiles").select("id,name,phone").in("id",ids);(ps||[]).forEach(p=>pr[p.id]=p)}
-  const card=o=>{const c=pr[o.user_id]||{};return `<div class="ord"><div class="h"><b>${esc(o.code)} · ${fmt(o.total)} · ${o.paid?"Paid":"Not paid"}</b><span class="note">${new Date(o.created_at).toLocaleString("en-GB")}</span></div>
-   <div>${esc(c.name||"Customer")} · <a href="https://wa.me/${waNum(c.phone)}" target="_blank" rel="noopener">${esc(c.phone||"")}</a></div>
-   <div class="note">${(o.items||[]).map(x=>x.q+" × "+esc(x.n)).join(", ")}</div>
-   <div class="note">${esc(o.delivery||"")}${o.branch?" · "+esc(o.branch):""}${o.address?" · "+esc(o.address):""} · ${esc(o.payment||"")}</div>
-   <label>Status<select data-o="${o.id}">${STEPS.map((s,i)=>`<option value="${i}" ${i===o.status?"selected":""}>${s}</option>`).join("")}</select></label>
-   <label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" data-op="${o.id}" ${o.paid?"checked":""} style="width:auto"> Payment received</label>
-   <div><a class="btn sm g" href="https://wa.me/${waNum(c.phone)}?text=${encodeURIComponent(orderMsg(o,c))}" target="_blank" rel="noopener">Message customer</a></div></div>`};
-  if(!data.length){$("#olist").innerHTML='<p class="note" style="margin-top:12px">No orders yet.</p>';return}
-  $("#olist").innerHTML=[0,1,2,3,4,5].map(s=>{const l=data.filter(o=>o.status===s);if(!l.length)return "";
-    return `<details class="grp" data-g="${s}" ${openGroups.has(String(s))?"open":""}><summary><span>${STEPS[s]}</span><span class="nb2">${l.length}</span></summary>${l.map(card).join("")}</details>`}).join("")}
-$("#olist").addEventListener("toggle",e=>{const g=e.target.dataset&&e.target.dataset.g;if(g===undefined)return;e.target.open?openGroups.add(g):openGroups.delete(g)},true);
-
-$("#olist").onchange=async e=>{
-  const t=e.target.dataset;
-  if(t.op){const {error}=await SB.from("orders").update({paid:e.target.checked}).eq("id",t.op);if(error){alert("Could not update the payment.");e.target.checked=!e.target.checked}else loadOrders();return}
-  const id=t.o;if(!id)return;const v=parseInt(e.target.value,10);
-  if(v===5&&!confirm("Cancel this order and put the items back in stock? This cannot be undone.")){loadOrders();return}
-  const {error}=await SB.from("orders").update({status:v}).eq("id",id);
-  if(error){alert(/CANCELLED_LOCKED/.test(error.message)?"A cancelled order cannot be reopened.":"Could not update the status.");loadOrders();return}
-  refreshBadges();loadOrders();if(v===5)loadProducts()};
-
-// ---------- Prescriptions ----------
-async function loadRx(){
-  const {data,error}=await SB.from("prescriptions").select("*").order("created_at",{ascending:false}).limit(100);
-  if(error){$("#rlist").innerHTML='<p class="msg e">Could not load prescriptions.</p>';return}
-  $("#rlist").innerHTML=data.length?data.map(r=>`<div class="ord"><div class="h"><b>RX-${r.id} · ${esc(r.name||"")}</b><span class="note">${new Date(r.created_at).toLocaleString("en-GB")}</span></div>
-   <div><a href="https://wa.me/${waNum(r.phone)}" target="_blank" rel="noopener">${esc(r.phone||"")}</a> · ${esc(r.delivery||"")}</div>
-   ${r.notes?`<div class="note">${esc(r.notes)}</div>`:""}
-   <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap"><button class="btn sm" data-f="${esc(r.file_path)}" data-id="${r.id}" data-name="${esc(r.name||"")}">View prescription</button><a class="btn sm g" href="https://wa.me/${waNum(r.phone)}?text=${encodeURIComponent(rxMsg(r))}" target="_blank" rel="noopener">Message customer</a>
-   <label>Status<select data-r="${r.id}">${RX.map(s=>`<option ${s===r.status?"selected":""}>${s}</option>`).join("")}</select></label></div></div>`).join(""):'<p class="note" style="margin-top:12px">No prescriptions yet.</p>'}
-$("#rlist").onclick=e=>{const b=e.target.closest("[data-f]");if(!b)return;openFile("prescriptions",b.dataset.f,"Prescription RX-"+b.dataset.id+(b.dataset.name?" · "+b.dataset.name:""),"RX-"+b.dataset.id+"-"+(b.dataset.name||"prescription"))};
-$("#rlist").onchange=async e=>{const id=e.target.dataset.r;if(!id)return;const {error}=await SB.from("prescriptions").update({status:e.target.value}).eq("id",id);if(error)alert("Could not update the status.");else{refreshBadges();loadRx()}};
-
-// ---------- Careers ----------
-let jobs=[],jEdit=null;
-const AST=["new","reviewed","shortlisted","rejected"];
-async function loadCareers(){
-  const {data,error}=await SB.from("jobs").select("*").order("id");
-  if(error){$("#jlist").innerHTML='<p class="msg e">Could not load positions.</p>'}
-  else{jobs=data;$("#jlist").innerHTML=data.length?data.map(j=>`<div class="row2 ${j.active?"":"off"}"><div><b>${esc(j.title)}</b> <span class="note">· ${j.active?"Open":"Closed"}</span><div class="note">${esc(j.description||"")}</div></div>
-   <div class="acts"><button class="btn sm ${j.active?"g":""}" data-jt="${j.id}">${j.active?"Turn off":"Turn on"}</button><button class="btn sm g" data-je="${j.id}">Edit</button><button class="btn sm d" data-jd="${j.id}">Delete</button></div></div>`).join(""):'<p class="note" style="margin-top:12px">No positions yet. Add one above.</p>'}
-  const r=await SB.from("applications").select("*").order("created_at",{ascending:false}).limit(200);
-  if(r.error){$("#alist").innerHTML='<p class="msg e">Could not load applications.</p>';return}
-  $("#alist").innerHTML=r.data.length?r.data.map(a=>`<div class="ord"><div class="h"><b>${esc(a.name)} · ${esc(a.job_title)}</b><span class="note">${new Date(a.created_at).toLocaleString("en-GB")}</span></div>
-   <div><a href="https://wa.me/${waNum(a.phone)}" target="_blank" rel="noopener">${esc(a.phone)}</a>${a.email?` · <a href="mailto:${esc(a.email)}">${esc(a.email)}</a>`:""}</div>
-   ${a.message?`<div class="note">${esc(a.message)}</div>`:""}
-   <div style="display:flex;gap:12px;align-items:end;flex-wrap:wrap"><button class="btn sm" data-cv="${esc(a.cv_path)}" data-name="${esc(a.name||"")}" data-job="${esc(a.job_title||"")}">View CV</button>
-   <label>Status<select data-as="${a.id}">${AST.map(x=>`<option ${x===a.status?"selected":""}>${x}</option>`).join("")}</select></label></div></div>`).join(""):'<p class="note" style="margin-top:12px">No applications yet.</p>'}
-function resetJob(){jEdit=null;$("#jf").reset();$("#jt").textContent="Add a position";$("#jcancel").hidden=true;$("#jm").textContent=""}
-$("#jcancel").onclick=resetJob;
-$("#jlist").onclick=async e=>{const t=e.target.dataset;
-  if(t.jt){const j=jobs.find(x=>x.id==t.jt);await SB.from("jobs").update({active:!j.active}).eq("id",j.id);loadCareers()}
-  else if(t.je){const j=jobs.find(x=>x.id==t.je),f=$("#jf").elements;jEdit=j.id;$("#jt").textContent="Edit position";f.jtitle.value=j.title;f.jdesc.value=j.description||"";f.jactive.checked=j.active;$("#jcancel").hidden=false;scrollTo({top:0,behavior:"smooth"})}
-  else if(t.jd){const j=jobs.find(x=>x.id==t.jd);if(confirm(`Delete "${j.title}"? Past applications are kept.`)){await SB.from("jobs").delete().eq("id",j.id);loadCareers()}}};
-$("#jf").onsubmit=async e=>{e.preventDefault();const f=e.target.elements,m=$("#jm");m.className="msg";m.textContent="Saving…";
-  const row={title:f.jtitle.value.trim(),description:f.jdesc.value.trim()||null,active:f.jactive.checked};
-  const r=jEdit?await SB.from("jobs").update(row).eq("id",jEdit):await SB.from("jobs").insert(row);
-  if(r.error){m.className="msg e";m.textContent="Could not save. Please try again.";return}
-  resetJob();m.className="msg o";m.textContent="Saved.";loadCareers()};
-$("#alist").onclick=e=>{const b=e.target.closest("[data-cv]");if(!b)return;openFile("cvs",b.dataset.cv,"CV · "+(b.dataset.name||"")+(b.dataset.job?" · "+b.dataset.job:""),"CV-"+(b.dataset.name||"applicant")+"-"+(b.dataset.job||""))};
-$("#alist").onchange=async e=>{const id=e.target.dataset.as;if(!id)return;const {error}=await SB.from("applications").update({status:e.target.value}).eq("id",id);if(error)alert("Could not update the status.")};
-// ---------- Offers (banner) ----------
-let dbEdit=null;
-async function loadDealBanners(){
-  const {data,error}=await SB.from("deal_banners").select("*").order("sort").order("id");
-  if(error){$("#dblist").innerHTML='<p class="msg e">Could not load the banners.</p>';return}
-  $("#dblist").innerHTML=data.length?data.map(b=>`<div class="row2 ${b.active?"":"off"}"><div style="display:flex;gap:14px;align-items:center;min-width:0"><img src="${esc(b.image_url)}" alt="" style="width:150px;height:50px;object-fit:cover;background:var(--pl);flex:none"><div style="min-width:0"><b>${esc(b.alt||"Deal banner")}</b><div class="note">${b.active?"Showing":"Switched off"}${b.ends_at?" · ends "+new Date(b.ends_at).toLocaleString("en-GB"):""}</div></div></div><div class="acts"><button class="btn sm g" data-be="${b.id}">Edit</button><button class="btn sm ${b.active?"g":""}" data-bt="${b.id}">${b.active?"Turn off":"Turn on"}</button><button class="btn sm d" data-bd="${b.id}">Delete</button></div></div>`).join(""):'<p class="note">No banners yet.</p>';
-  window.__banners=data}
-function resetBanner(){dbEdit=null;const f=$("#dbf");f.reset();f.elements.dlink.value="deals.html";f.elements.dactive.checked=true;$("#dbt").textContent="Add a banner";$("#dbGo").textContent="Upload banner";$("#dbCancel").hidden=true;$("#dbCur").innerHTML="";$("#dbm").textContent=""}
-$("#dbCancel").onclick=resetBanner;
-$("#dblist").onclick=async e=>{const t=e.target.dataset,list=window.__banners||[];
-  if(t.be){const b=list.find(x=>x.id==t.be),f=$("#dbf").elements;dbEdit=b.id;
-    f.dalt.value=b.alt||"";f.dlink.value=b.link||"deals.html";f.dends.value=b.ends_at?localInput(b.ends_at):"";f.dactive.checked=b.active;
-    $("#dbt").textContent="Edit banner";$("#dbGo").textContent="Save changes";$("#dbCancel").hidden=false;$("#dbm").textContent="";
-    $("#dbCur").innerHTML=`<img src="${esc(b.image_url)}" alt="" style="width:100%;max-width:420px;aspect-ratio:3/1;object-fit:cover;display:block;margin-bottom:6px;background:var(--pl)"><p class="note">Leave the picture box empty to keep this picture, or choose a new one to replace it.</p>`;
-    $("#dbf").scrollIntoView({behavior:"smooth",block:"center"})}
-  else if(t.bt){const b=list.find(x=>x.id==t.bt);await SB.from("deal_banners").update({active:!b.active}).eq("id",b.id);loadDealBanners()}
-  else if(t.bd){const b=list.find(x=>x.id==t.bd);if(!confirm("Delete this banner?"))return;
-    await SB.from("deal_banners").delete().eq("id",b.id);
-    const m=String(b.image_url).split("/product-images/")[1];if(m)SB.storage.from("product-images").remove([m.split("?")[0]]);
-    if(dbEdit===b.id)resetBanner();loadDealBanners()}};
-$("#dbf").onsubmit=async e=>{e.preventDefault();const f=e.target.elements,m=$("#dbm"),btn=$("#dbGo"),file=$("#dbImg").files[0];
-  if(!dbEdit&&!file){m.className="msg e";m.textContent="Please choose a banner picture.";return}
-  m.className="msg";m.textContent=dbEdit?"Saving…":"Uploading…";btn.disabled=true;
-  try{
-    let url=null;
-    if(file){const blob=await shrink(file,1600),path=`banner-${Date.now()}.jpg`;
-      const up=await SB.storage.from("product-images").upload(path,blob,{contentType:"image/jpeg",cacheControl:"31536000"});if(up.error)throw up.error;
-      url=SB.storage.from("product-images").getPublicUrl(path).data.publicUrl}
-    const row={alt:f.dalt.value.trim()||null,link:f.dlink.value.trim()||"deals.html",ends_at:f.dends.value?new Date(f.dends.value).toISOString():null,active:f.dactive.checked};
-    if(url)row.image_url=url;
-    let r;
-    if(dbEdit){const old=(window.__banners||[]).find(x=>x.id==dbEdit);r=await SB.from("deal_banners").update(row).eq("id",dbEdit);
-      if(!r.error&&url&&old){const o=String(old.image_url).split("/product-images/")[1];if(o)SB.storage.from("product-images").remove([o.split("?")[0]])}}
-    else r=await SB.from("deal_banners").insert({...row,image_url:url,sort:(window.__banners||[]).length+1});
-    if(r.error)throw r.error;
-    const edited=!!dbEdit;resetBanner();m.className="msg o";m.textContent=edited?"Saved. The site shows the change straight away.":"Uploaded. It is now showing on the home page and the Deals page.";loadDealBanners()
-  }catch(err){m.className="msg e";m.textContent="Could not save the banner. Please try again."}
-  btn.disabled=false};
-async function loadOffers(){
-  loadDealBanners();
-  const {data}=await SB.from("site_settings").select("*").eq("id",1).maybeSingle();if(!data)return;
-  const f=$("#bf").elements;f.btext.value=data.banner_text||"";f.blink.value=data.banner_link||"deals.html";f.bends.value=data.banner_ends?localInput(data.banner_ends):"";f.bactive.checked=!!data.banner_active}
-$("#bf").onsubmit=async e=>{e.preventDefault();const f=e.target.elements,m=$("#bm");m.className="msg";m.textContent="Saving…";
-  const {error}=await SB.from("site_settings").update({banner_text:f.btext.value.trim()||null,banner_link:f.blink.value.trim()||"deals.html",banner_ends:f.bends.value?new Date(f.bends.value).toISOString():null,banner_active:f.bactive.checked}).eq("id",1);
-  if(error){m.className="msg e";m.textContent="Could not save. Please try again.";return}
-  m.className="msg o";m.textContent="Saved. The banner is updated on the site."};
-// ---------- Live alerts ----------
-let ac=null,soundOn=false,unseen=0;const baseTitle=document.title;
-function beep(){if(!soundOn||!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);o.frequency.value=880;g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.6);o.start();o.stop(ac.currentTime+.6)}catch(e){}}
-function toast(msg){const t=document.createElement("div");t.className="toast";t.textContent=msg;document.body.appendChild(t);setTimeout(()=>t.remove(),7000)}
-$("#alertBtn").onclick=async()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();await ac.resume();soundOn=true;beep()}catch(e){}
-  if("Notification" in window&&Notification.permission==="default"){try{await Notification.requestPermission()}catch(e){}}
-  $("#alertBtn").textContent="Alerts are on";toast("Alerts are on. Keep this page open to hear new orders.")};
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){unseen=0;document.title=baseTitle}});
-async function badge(tab,label,q){const {count}=await q;const b=document.querySelector(`#tabs [data-t="${tab}"]`);if(b)b.innerHTML=label+(count?` <span class="nb">${count}</span>`:"")}
-function refreshBadges(){
-  badge("orders","Orders",SB.from("orders").select("id",{count:"exact",head:true}).eq("status",0));
-  badge("rx","Prescriptions",SB.from("prescriptions").select("id",{count:"exact",head:true}).eq("status","received"));
-  badge("careers","Careers",SB.from("applications").select("id",{count:"exact",head:true}).eq("status","new"))}
-function onNew(kind,detail,tab,reload){
-  unseen++;if(document.hidden)document.title=`(${unseen}) New ${kind} · Admin`;
-  beep();toast(`New ${kind}: ${detail}`);
-  if("Notification" in window&&Notification.permission==="granted"){try{new Notification("BELIEVE Pharmacy: new "+kind,{body:detail})}catch(e){}}
-  refreshBadges();if(!$("#t-"+tab).hidden)reload()}
-function startAlerts(){
-  $("#alertBtn").hidden=false;refreshBadges();setInterval(refreshBadges,60000);
-  SB.channel("admin-alerts")
-   .on("postgres_changes",{event:"INSERT",schema:"public",table:"orders"},p=>onNew("order",`${p.new.code} · ${fmt(p.new.total)}`,"orders",loadOrders))
-   .on("postgres_changes",{event:"INSERT",schema:"public",table:"prescriptions"},p=>onNew("prescription",`RX-${p.new.id} from ${p.new.name||"a customer"}`,"rx",loadRx))
-   .on("postgres_changes",{event:"INSERT",schema:"public",table:"applications"},p=>onNew("job application",`${p.new.name} for ${p.new.job_title}`,"careers",loadCareers))
-   .on("postgres_changes",{event:"UPDATE",schema:"public",table:"orders"},p=>{if(p.new.status===5){beep();toast(`Order ${p.new.code} was cancelled`)}refreshBadges();if(!$("#t-orders").hidden)loadOrders()})
-   .subscribe()}
-
-// ---------- Low stock click + CSV import/export ----------
-$("#lowList").onclick=e=>{const b=e.target.closest("[data-e]");if(b)$("#plist").onclick({target:{dataset:{e:b.dataset.e}}})};
-function parseCSV(t){
-  t=t.replace(/^\uFEFF/,"");
-  const head=t.split(/\r?\n/)[0]||"",d=(head.match(/;/g)||[]).length>(head.match(/,/g)||[]).length?";":",";
-  const rows=[];let r=[],c="",q=false;
-  for(let i=0;i<t.length;i++){const ch=t[i];
-    if(q){if(ch==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=ch}
-    else if(ch==='"')q=true;
-    else if(ch===d){r.push(c);c=""}
-    else if(ch==="\n"||ch==="\r"){if(ch==="\r"&&t[i+1]==="\n")i++;r.push(c);c="";if(r.some(x=>x.trim()!==""))rows.push(r);r=[]}
-    else c+=ch}
-  r.push(c);if(r.some(x=>x.trim()!==""))rows.push(r);return rows}
-const csvCell=v=>{v=v==null?"":String(v);return /[",\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
-function download(name,text){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\uFEFF"+text],{type:"text/csv;charset=utf-8"}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
-$("#csvTpl").onclick=()=>download("products-template.csv","name,category,price,stock,description,sale_price\nBody Lotion 400ml,Cosmetics,12000,20,Smooth daily moisturiser,\nVitamin C 1000mg (30 tabs),Supplements,9000,30,,8000\n");
-$("#csvOut").onclick=()=>download("products.csv",["name,category,price,stock,description,sale_price",...products.map(p=>[p.name,p.category,p.price,p.stock,p.description,p.sale_price].map(csvCell).join(","))].join("\n"));
-let plan=null;
-$("#csvIn").onchange=async e=>{
-  const f=e.target.files[0],box=$("#csvPrev");plan=null;if(!f)return;
-  const rows=parseCSV(await f.text());
-  if(rows.length<2){box.innerHTML='<p class="msg e">The file is empty. Use the template to see the format.</p>';return}
-  if(rows.length>1001){box.innerHTML='<p class="msg e">Please import up to 1000 products at a time.</p>';return}
-  const H=rows[0].map(h=>h.trim().toLowerCase().replace(/\s+/g,"_")),col=n=>H.indexOf(n);
-  for(const need of ["name","category","price"])if(col(need)<0){box.innerHTML=`<p class="msg e">The file needs a "${need}" column. Use the template to see the format.</p>`;return}
-  const byName=new Map(products.map(p=>[p.name.trim().toLowerCase(),p])),seen=new Set(),adds=[],ups=[],errs=[];
-  rows.slice(1).forEach((r,k)=>{
-    const line=k+2,get=n=>col(n)<0?undefined:(r[col(n)]||"").trim(),name=get("name");
-    if(!name){errs.push(`Row ${line}: no name`);return}
-    const key=name.toLowerCase();if(seen.has(key)){errs.push(`Row ${line}: "${name}" appears twice in the file`);return}seen.add(key);
-    const cat=cats.find(c=>c.toLowerCase()===(get("category")||"").toLowerCase());
-    if(!cat){errs.push(`Row ${line}: "${name}" has an unknown category "${get("category")||""}". Add it under Categories first.`);return}
-    const num=v=>{const n=parseInt(String(v).replace(/[^\d-]/g,""),10);return Number.isFinite(n)?n:NaN};
-    const price=num(get("price"));if(!(price>0)){errs.push(`Row ${line}: "${name}" needs a price above 0`);return}
-    const row={name,category:cat,price};
-    if(col("stock")>=0&&get("stock")!==""){const s=num(get("stock"));if(!(s>=0)){errs.push(`Row ${line}: "${name}" has an invalid stock number`);return}row.stock=s}
-    if(col("description")>=0)row.description=get("description")||null;
-    if(col("sale_price")>=0){const sp=get("sale_price");if(sp===""||sp==null)row.sale_price=null;else{const v=num(sp);if(!(v>=0&&v<price)){errs.push(`Row ${line}: "${name}" sale price must be lower than the price`);return}row.sale_price=v}}
-    const ex=byName.get(key);if(ex)ups.push({id:ex.id,row});else adds.push({...row,stock:row.stock??0,active:true})});
-  plan={adds,ups};
-  box.innerHTML=`<p><b>${adds.length}</b> new, <b>${ups.length}</b> to update${errs.length?`, <b style="color:#d92d20">${errs.length}</b> with problems`:""}.</p>
-   ${errs.length?`<ul class="note" style="margin:8px 0 8px 18px;color:#d92d20">${errs.slice(0,8).map(x=>`<li>${esc(x)}</li>`).join("")}${errs.length>8?`<li>…and ${errs.length-8} more</li>`:""}</ul>`:""}
-   ${adds.length||ups.length?`<button class="btn" id="csvGo" type="button">Apply ${adds.length+ups.length} changes</button> <span class="note">Rows with problems are skipped.</span>`:""}<div class="msg" id="csvM"></div>`;
-  const go=$("#csvGo");if(go)go.onclick=applyPlan};
-async function applyPlan(){
-  const m=$("#csvM"),go=$("#csvGo");go.disabled=true;let done=0;const total=plan.adds.length+plan.ups.length;
-  try{
-    for(let i=0;i<plan.adds.length;i+=50){const r=await SB.from("products").insert(plan.adds.slice(i,i+50));if(r.error)throw r.error;done+=Math.min(50,plan.adds.length-i);m.textContent=`Saving ${done} of ${total}…`}
-    for(const u of plan.ups){const r=await SB.from("products").update(u.row).eq("id",u.id);if(r.error)throw r.error;done++;if(done%10===0)m.textContent=`Saving ${done} of ${total}…`}
-    m.className="msg o";m.textContent=`Done: ${plan.adds.length} added, ${plan.ups.length} updated.`;plan=null;$("#csvIn").value="";go.hidden=true;loadProducts()
-  }catch(err){m.className="msg e";m.textContent=`Stopped after ${done} of ${total}. Nothing after that was saved. Check the file and try again.`;go.disabled=false}}
-// ---------- File viewer (prescriptions and CVs): no pop-ups to be blocked ----------
-async function openFile(bucket,path,title,name){
-  const dlg=$("#fileView"),body=$("#fvBody"),m=$("#fvM");
-  m.className="msg";m.textContent="";body.innerHTML='<p class="note" style="margin-top:14px">Loading…</p>';$("#fvT").textContent=title;
-  $("#fvDl").removeAttribute("href");$("#fvOpen").removeAttribute("href");
-  if(!dlg.open)dlg.showModal();
-  const ext=(path.split(".").pop()||"").toLowerCase(),fname=String(name||"file").trim().replace(/[^\w]+/g,"-").replace(/^-|-$/g,"")+"."+ext;
-  const st=SB.storage.from(bucket);
-  const [v,d]=await Promise.all([st.createSignedUrl(path,600),st.createSignedUrl(path,600,{download:fname})]);
-  if(v.error||d.error){body.innerHTML="";m.className="msg e";m.textContent="Could not open the file. Please close this window and try again.";return}
-  $("#fvDl").href=d.data.signedUrl;$("#fvOpen").href=v.data.signedUrl;
-  body.innerHTML=ext==="pdf"?`<iframe title="${esc(title)}" src="${esc(v.data.signedUrl)}"></iframe>`
-    :["jpg","jpeg","png","webp","gif"].includes(ext)?`<img alt="${esc(title)}" src="${esc(v.data.signedUrl)}">`
-    :'<p class="note" style="margin-top:14px">A preview is not available for this file type. Use Download.</p>'}
-$("#fileView").addEventListener("click",e=>{if(e.target.closest("[data-close]")||e.target===$("#fileView"))$("#fileView").close()});
+loadClients();
 boot();
-</script>
-</body>
-</html>
+</script></body></html>
