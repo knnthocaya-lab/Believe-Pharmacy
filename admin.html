@@ -33,6 +33,8 @@ input,select,textarea{border:1px solid var(--f2);border-radius:12px;padding:10px
 .row img,.row .ph{width:56px;height:56px;border-radius:0;object-fit:cover;background:var(--pl);display:grid;place-items:center;font-size:26px}
 .row .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
 .off{opacity:.55}
+@view-transition{navigation:auto}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
 dialog{margin:auto;border:0;border-radius:18px;padding:20px;width:min(780px,94vw);max-height:92vh;background:var(--w);color:var(--ink);overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.55)}
 .fvh{display:flex;justify-content:space-between;align-items:center;gap:12px}.fvh h3{font-size:19px}

@@ -205,12 +205,25 @@ function setMode(m){mode=m;const up=m==="up";
   $("#aTitle").textContent=up?"Create account":"Sign in";$("#aGo").textContent=up?"Create account":"Sign in";
   $("#aSwap").textContent=up?"Have an account? Sign in":"New here? Create an account";
   $("#authF [name=pw]").autocomplete=up?"new-password":"current-password";$("#aErr").textContent=""}
+function setPortal(w){
+  const s=w==="s";
+  $("#custP").hidden=s;$("#staffP").hidden=!s;
+  $("#tabC").setAttribute("aria-selected",String(!s));$("#tabS").setAttribute("aria-selected",String(s));
+  if(s){$("#sErr").textContent="";const i=document.querySelector("#staffF [name=email]");if(i)i.focus()}}
+$("#tabC").onclick=()=>setPortal("c");$("#tabS").onclick=()=>setPortal("s");
+$("#staffF").onsubmit=async e=>{e.preventDefault();if(!SB)return;
+  const f=new FormData(e.target),err=$("#sErr");err.textContent="";$("#sGo").disabled=true;
+  const r=await SB.auth.signInWithPassword({email:String(f.get("email")).trim().toLowerCase(),password:f.get("pw")});
+  if(r.error){err.textContent="Email or password is incorrect.";$("#sGo").disabled=false;return}
+  const {data:p}=await SB.from("profiles").select("is_admin").eq("id",r.data.user.id).maybeSingle();
+  if(p&&p.is_admin){location.href="admin.html";return}
+  await SB.auth.signOut();err.textContent="This account is not a staff account. Please use the Customer tab.";$("#sGo").disabled=false};
 async function showAuth(m,msg){
   if(!SB){$("#vAuth").hidden=true;$("#vAcc").hidden=false;
     $("#vAcc").innerHTML=`<h3>Accounts coming soon</h3><p class="note">Online accounts are being set up. For now, order or ask us anything on WhatsApp.</p><div style="margin-top:18px;display:flex;gap:12px;align-items:center"><a class="btn sm" href="https://wa.me/${WHATSAPP}" target="_blank" rel="noopener">Open WhatsApp</a><button class="link" data-close>Close</button></div>`;
     if(!$("#auth").open)$("#auth").showModal();return}
   $("#vAuth").hidden=!!cur;$("#vAcc").hidden=!cur;
-  if(cur)await renderAcc();else{setMode(m||"in");$("#aMsg").textContent=msg||"Track your orders and check out faster."}
+  if(cur)await renderAcc();else{setPortal("c");setMode(m||"in");$("#aMsg").textContent=msg||"Track your orders and check out faster."}
   if(!$("#auth").open)$("#auth").showModal()}
 const cancelHTML=o=>{
   if(o.status===5||o.status===4)return "";

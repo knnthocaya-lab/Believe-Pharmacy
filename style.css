@@ -341,3 +341,9 @@ main:focus{outline:none}
 .badges .badge{position:static}
 .badge.offer{background:var(--p);display:inline-flex;align-items:center;gap:5px}
 .badge.offer svg{width:12px;height:12px;fill:#fff}
+
+/* sign-in window: Customer / Staff switch */
+.ptabs{display:flex;gap:4px;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px;margin:0 0 18px}
+.ptabs button{flex:1;border:0;background:none;padding:9px 12px;border-radius:99px;font-size:14px;color:var(--mute);cursor:pointer;transition:background .2s,color .2s}
+.ptabs button[aria-selected=true]{background:var(--w);color:var(--ink);font-weight:600;box-shadow:0 1px 5px rgba(0,0,0,.14)}
+#staffF{display:grid;gap:12px;margin-top:14px}

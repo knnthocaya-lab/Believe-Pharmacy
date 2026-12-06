@@ -44,6 +44,8 @@
 
 <dialog id="auth" aria-label="Account">
   <div id="vAuth">
+    <div class="ptabs" role="tablist" aria-label="Choose how to sign in"><button type="button" role="tab" id="tabC" aria-selected="true" aria-controls="custP">Customer</button><button type="button" role="tab" id="tabS" aria-selected="false" aria-controls="staffP">Staff / Admin</button></div>
+    <div id="custP" role="tabpanel">
     <h3 id="aTitle">Sign in</h3><p class="note" id="aMsg">Track your orders and check out faster.</p>
     <form id="authF">
       <label class="su">Full name<input name="name" autocomplete="name"></label>
@@ -55,6 +57,16 @@
       <button class="btn" id="aGo" type="submit">Sign in</button>
       <button class="link" type="button" id="aSwap">New here? Create an account</button>
     </form>
+    </div>
+    <div id="staffP" role="tabpanel" hidden>
+      <h3>Staff sign in</h3><p class="note">For BELIEVE Pharmacy staff only. After signing in you go to the admin dashboard.</p>
+      <form id="staffF">
+        <label>Email<input name="email" type="email" autocomplete="username" required></label>
+        <label>Password<input name="pw" type="password" autocomplete="current-password" required></label>
+        <div class="err" id="sErr" role="alert"></div>
+        <button class="btn" id="sGo" type="submit">Sign in to admin</button>
+      </form>
+    </div>
     <button class="link" type="button" data-close style="margin-top:14px">Close</button>
   </div>
   <div id="vAcc" hidden></div>
