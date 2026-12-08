@@ -26,7 +26,7 @@ form{display:grid;gap:12px}.two{display:grid;grid-template-columns:1fr 1fr;gap:1
 @media(max-width:620px){.two,.three{grid-template-columns:1fr}}
 label{font-size:13px;color:var(--mute);display:grid;gap:6px}
 input,select,textarea{border:1px solid var(--f2);border-radius:12px;padding:10px 12px;background:var(--w);width:100%}
-.tabs{display:flex;gap:8px;margin:18px 0 0}.tabs button{border:1px solid var(--f2);background:var(--w);border-radius:99px;padding:8px 16px;cursor:pointer}
+.tabs{display:flex;gap:8px;margin:18px 0 0;flex-wrap:wrap}.tabs button{border:1px solid var(--f2);background:var(--w);border-radius:99px;padding:8px 16px;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--ink);color:var(--w);border-color:var(--ink)}
 .msg{font-size:14px;min-height:1.2em;margin-top:8px}.msg.e{color:#d92d20}.msg.o{color:#05603a}
 .row{display:grid;grid-template-columns:56px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
@@ -75,7 +75,7 @@ a.btn{text-decoration:none;display:inline-block}
 
 <main id="app" hidden>
   <div class="tabs" id="tabs">
-    <button data-t="products" aria-pressed="true">Products</button><button data-t="orders" aria-pressed="false">Orders</button><button data-t="rx" aria-pressed="false">Prescriptions</button><button data-t="careers" aria-pressed="false">Careers</button><button data-t="offers" aria-pressed="false">Offers</button>
+    <button data-t="products" aria-pressed="true">Products</button><button data-t="orders" aria-pressed="false">Orders</button><button data-t="rx" aria-pressed="false">Prescriptions</button><button data-t="careers" aria-pressed="false">Careers</button><button data-t="offers" aria-pressed="false">Offers</button><button data-t="reviews" aria-pressed="false">Reviews</button><button data-t="content" aria-pressed="false">Content</button>
   </div>
 
   <section id="t-products">
@@ -141,6 +141,39 @@ a.btn{text-decoration:none;display:inline-block}
       <div id="dblist" style="margin-top:14px"></div>
     </div>
   </section>
+  <section id="t-reviews" hidden>
+    <div class="panel"><h1>Reviews</h1><p class="note">New reviews wait here until you approve them. Only approved reviews show on the site. Customers' first name and last initial are shown.</p><div id="rvlist"></div></div>
+  </section>
+
+  <section id="t-content" hidden>
+    <div class="panel">
+      <h1 id="fqT">Add a FAQ</h1><p class="note">Questions and answers shown on the FAQs page.</p>
+      <form id="fqF">
+        <label>Question<input name="q" required maxlength="200"></label>
+        <label>Answer<textarea name="a" rows="3" required maxlength="1500"></textarea></label>
+        <label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" name="act" checked style="width:auto"> Show on the site</label>
+        <div style="display:flex;gap:10px"><button class="btn" id="fqGo" type="submit">Save FAQ</button><button class="btn g" id="fqCancel" type="button" hidden>Cancel edit</button></div>
+        <div class="msg" id="fqM" role="status"></div>
+      </form>
+      <div id="fqList" style="margin-top:14px"></div>
+    </div>
+    <div class="panel">
+      <h1 id="dzT">Add a delivery area</h1><p class="note">Shown on the Delivery page. The fee is information for customers; it is not added to orders automatically.</p>
+      <form id="dzF">
+        <div class="two"><label>Area<input name="area" required maxlength="80"></label><label>Delivery fee<input name="fee" maxlength="60" placeholder="UGX 3,000, or Free over UGX 50,000"></label></div>
+        <div class="two"><label>Usual time<input name="eta" maxlength="60" placeholder="Same day"></label><label>Note (optional)<input name="note" maxlength="120"></label></div>
+        <label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" name="act" checked style="width:auto"> Show on the site</label>
+        <div style="display:flex;gap:10px"><button class="btn" id="dzGo" type="submit">Save area</button><button class="btn g" id="dzCancel" type="button" hidden>Cancel edit</button></div>
+        <div class="msg" id="dzM" role="status"></div>
+      </form>
+      <div id="dzAdminList" style="margin-top:14px"></div>
+    </div>
+    <div class="panel">
+      <h1>Delivery note</h1><p class="note">A short message at the top of the Delivery page, for example when same-day orders must be placed. Leave it empty to hide it.</p>
+      <form id="dnF"><label>Message<textarea name="n" rows="2" maxlength="400"></textarea></label><div><button class="btn" type="submit">Save note</button></div><div class="msg" id="dnM" role="status"></div></form>
+    </div>
+  </section>
+
   <section id="t-careers" hidden>
     <div class="panel">
       <h1 id="jt">Add a position</h1>
@@ -192,8 +225,8 @@ $("#lf").onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target);$(
 $("#out").onclick=async()=>{await SB.auth.signOut();me=null;$("#out").hidden=true;$("#who").textContent="";show("login")};
 $("#tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;
   document.querySelectorAll("#tabs button").forEach(x=>x.setAttribute("aria-pressed",x===b));
-  ["products","orders","rx","careers","offers"].forEach(t=>$("#t-"+t).hidden=t!==b.dataset.t);
-  ({products:loadProducts,orders:loadOrders,rx:loadRx,careers:loadCareers,offers:loadOffers})[b.dataset.t]()};
+  ["products","orders","rx","careers","offers","reviews","content"].forEach(t=>$("#t-"+t).hidden=t!==b.dataset.t);
+  ({products:loadProducts,orders:loadOrders,rx:loadRx,careers:loadCareers,offers:loadOffers,reviews:loadReviews,content:loadContent})[b.dataset.t]()};
 
 // ---------- Products ----------
 function shrink(file,max=900){return new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(file);
@@ -406,7 +439,8 @@ async function badge(tab,label,q){const {count}=await q;const b=document.querySe
 function refreshBadges(){
   badge("orders","Orders",SB.from("orders").select("id",{count:"exact",head:true}).eq("status",0));
   badge("rx","Prescriptions",SB.from("prescriptions").select("id",{count:"exact",head:true}).eq("status","received"));
-  badge("careers","Careers",SB.from("applications").select("id",{count:"exact",head:true}).eq("status","new"))}
+  badge("careers","Careers",SB.from("applications").select("id",{count:"exact",head:true}).eq("status","new"));
+  badge("reviews","Reviews",SB.from("reviews").select("id",{count:"exact",head:true}).eq("status","pending"))}
 function onNew(kind,detail,tab,reload){
   unseen++;if(document.hidden)document.title=`(${unseen}) New ${kind} · Admin`;
   beep();toast(`New ${kind}: ${detail}`);
@@ -419,6 +453,7 @@ function startAlerts(){
    .on("postgres_changes",{event:"INSERT",schema:"public",table:"prescriptions"},p=>onNew("prescription",`RX-${p.new.id} from ${p.new.name||"a customer"}`,"rx",loadRx))
    .on("postgres_changes",{event:"INSERT",schema:"public",table:"applications"},p=>onNew("job application",`${p.new.name} for ${p.new.job_title}`,"careers",loadCareers))
    .on("postgres_changes",{event:"UPDATE",schema:"public",table:"orders"},p=>{if(p.new.status===5){beep();toast(`Order ${p.new.code} was cancelled`)}refreshBadges();if(!$("#t-orders").hidden)loadOrders()})
+   .on("postgres_changes",{event:"INSERT",schema:"public",table:"reviews"},p=>onNew("review",`${p.new.rating} star${p.new.rating===1?"":"s"} from ${p.new.name||"a customer"}, waiting for approval`,"reviews",loadReviews))
    .subscribe()}
 
 // ---------- Low stock click + CSV import/export ----------
@@ -488,6 +523,57 @@ async function openFile(bucket,path,title,name){
     :["jpg","jpeg","png","webp","gif"].includes(ext)?`<img alt="${esc(title)}" src="${esc(v.data.signedUrl)}">`
     :'<p class="note" style="margin-top:14px">A preview is not available for this file type. Use Download.</p>'}
 $("#fileView").addEventListener("click",e=>{if(e.target.closest("[data-close]")||e.target===$("#fileView"))$("#fileView").close()});
+// ---------- Reviews ----------
+const stars=n=>"★".repeat(n)+"☆".repeat(5-n);
+async function loadReviews(){
+  const {data,error}=await SB.from("reviews").select("*").order("created_at",{ascending:false}).limit(300);
+  if(error){$("#rvlist").innerHTML='<p class="msg e">Could not load reviews.</p>';return}
+  const pname=id=>(products.find(p=>String(p.id)===String(id))||{}).name||("Product #"+id);
+  const card=r=>`<div class="ord"><div class="h"><b><span style="color:#f59e0b">${stars(r.rating)}</span> ${esc(r.name||"Customer")}${r.verified?" · Verified purchase":""}</b><span class="note">${new Date(r.created_at).toLocaleString("en-GB")}</span></div><div class="note">${esc(pname(r.product_id))}</div>${r.comment?`<div>${esc(r.comment)}</div>`:""}<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">${r.status!=="approved"?`<button class="btn sm" data-ra="${r.id}">Approve</button>`:""}${r.status!=="hidden"?`<button class="btn sm g" data-rh="${r.id}">Hide</button>`:""}<button class="btn sm d" data-rd="${r.id}">Delete</button></div></div>`;
+  const groups=[["pending","Waiting for approval",true],["approved","Showing on the site",true],["hidden","Hidden",false]];
+  $("#rvlist").innerHTML=data.length?groups.map(([s,t,o])=>{const l=data.filter(r=>r.status===s);return l.length?`<details class="grp" ${o?"open":""} ${s==="pending"?'data-g="0"':""}><summary><span>${t}</span><span class="nb2">${l.length}</span></summary>${l.map(card).join("")}</details>`:""}).join(""):'<p class="note" style="margin-top:12px">No reviews yet.</p>'}
+$("#rvlist").onclick=async e=>{const t=e.target.dataset;
+  const set=async(id,status)=>{const r=await SB.from("reviews").update({status}).eq("id",id);if(r.error)alert("Could not update the review.");refreshBadges();loadReviews()};
+  if(t.ra)set(t.ra,"approved");else if(t.rh)set(t.rh,"hidden");
+  else if(t.rd){if(!confirm("Delete this review permanently?"))return;await SB.from("reviews").delete().eq("id",t.rd);refreshBadges();loadReviews()}};
+
+// ---------- Content: FAQs, delivery areas, delivery note ----------
+let faqs=[],zones=[],fqEdit=null,dzEdit=null;
+const rowBtns=(k,x,i,n)=>`<button class="btn sm g" data-${k}u="${x.id}" aria-label="Move up" ${i?"":"disabled"}>↑</button><button class="btn sm g" data-${k}d="${x.id}" aria-label="Move down" ${i<n-1?"":"disabled"}>↓</button><button class="btn sm g" data-${k}e="${x.id}">Edit</button><button class="btn sm g" data-${k}t="${x.id}">${x.active?"Hide":"Show"}</button><button class="btn sm d" data-${k}x="${x.id}">Delete</button>`;
+async function renumber(table,list,id,dir){const i=list.findIndex(x=>x.id==id),j=i+dir;if(i<0||j<0||j>=list.length)return;const a=list.slice();[a[i],a[j]]=[a[j],a[i]];await Promise.all(a.map((x,k)=>SB.from(table).update({sort:k+1}).eq("id",x.id)))}
+async function loadContent(){
+  const [f,z,s]=await Promise.all([SB.from("faqs").select("*").order("sort").order("id"),SB.from("delivery_zones").select("*").order("sort").order("id"),SB.from("site_settings").select("delivery_note").eq("id",1).maybeSingle()]);
+  faqs=f.data||[];zones=z.data||[];
+  $("#fqList").innerHTML=faqs.length?faqs.map((x,i)=>`<div class="row2 ${x.active?"":"off"}"><div style="min-width:0"><b>${esc(x.question)}</b><div class="note">${esc(x.answer.length>140?x.answer.slice(0,140)+"…":x.answer)}</div></div><div class="acts">${rowBtns("f",x,i,faqs.length)}</div></div>`).join(""):'<p class="note">No FAQs yet.</p>';
+  $("#dzAdminList").innerHTML=zones.length?zones.map((x,i)=>`<div class="row2 ${x.active?"":"off"}"><div style="min-width:0"><b>${esc(x.area)}</b><div class="note">${esc(x.fee_text||"No fee set")} · ${esc(x.eta||"no time set")}${x.note?" · "+esc(x.note):""}</div></div><div class="acts">${rowBtns("z",x,i,zones.length)}</div></div>`).join(""):'<p class="note">No delivery areas yet. Customers see "listed soon" until you add some.</p>';
+  $("#dnF").elements.n.value=(s.data&&s.data.delivery_note)||""}
+function resetFaq(){fqEdit=null;$("#fqF").reset();$("#fqF").elements.act.checked=true;$("#fqT").textContent="Add a FAQ";$("#fqGo").textContent="Save FAQ";$("#fqCancel").hidden=true;$("#fqM").textContent=""}
+function resetZone(){dzEdit=null;$("#dzF").reset();$("#dzF").elements.act.checked=true;$("#dzT").textContent="Add a delivery area";$("#dzGo").textContent="Save area";$("#dzCancel").hidden=true;$("#dzM").textContent=""}
+$("#fqCancel").onclick=resetFaq;$("#dzCancel").onclick=resetZone;
+$("#fqList").onclick=async e=>{const t=e.target.dataset;
+  if(t.fu){await renumber("faqs",faqs,t.fu,-1);loadContent()}else if(t.fd){await renumber("faqs",faqs,t.fd,1);loadContent()}
+  else if(t.fe){const x=faqs.find(v=>v.id==t.fe),f=$("#fqF").elements;fqEdit=x.id;f.q.value=x.question;f.a.value=x.answer;f.act.checked=x.active;$("#fqT").textContent="Edit FAQ";$("#fqGo").textContent="Save changes";$("#fqCancel").hidden=false;$("#fqF").scrollIntoView({behavior:"smooth",block:"center"})}
+  else if(t.ft){const x=faqs.find(v=>v.id==t.ft);await SB.from("faqs").update({active:!x.active}).eq("id",x.id);loadContent()}
+  else if(t.fx){if(!confirm("Delete this FAQ?"))return;await SB.from("faqs").delete().eq("id",t.fx);if(fqEdit==t.fx)resetFaq();loadContent()}};
+$("#dzAdminList").onclick=async e=>{const t=e.target.dataset;
+  if(t.zu){await renumber("delivery_zones",zones,t.zu,-1);loadContent()}else if(t.zd){await renumber("delivery_zones",zones,t.zd,1);loadContent()}
+  else if(t.ze){const x=zones.find(v=>v.id==t.ze),f=$("#dzF").elements;dzEdit=x.id;f.area.value=x.area;f.fee.value=x.fee_text||"";f.eta.value=x.eta||"";f.note.value=x.note||"";f.act.checked=x.active;$("#dzT").textContent="Edit delivery area";$("#dzGo").textContent="Save changes";$("#dzCancel").hidden=false;$("#dzF").scrollIntoView({behavior:"smooth",block:"center"})}
+  else if(t.zt){const x=zones.find(v=>v.id==t.zt);await SB.from("delivery_zones").update({active:!x.active}).eq("id",x.id);loadContent()}
+  else if(t.zx){if(!confirm("Delete this delivery area?"))return;await SB.from("delivery_zones").delete().eq("id",t.zx);if(dzEdit==t.zx)resetZone();loadContent()}};
+$("#fqF").onsubmit=async e=>{e.preventDefault();const f=e.target.elements,m=$("#fqM");m.className="msg";
+  const row={question:f.q.value.trim(),answer:f.a.value.trim(),active:f.act.checked};
+  const r=fqEdit?await SB.from("faqs").update(row).eq("id",fqEdit):await SB.from("faqs").insert({...row,sort:faqs.length+1});
+  if(r.error){m.className="msg e";m.textContent="Could not save. Please try again.";return}
+  const was=!!fqEdit;resetFaq();m.className="msg o";m.textContent=was?"Saved.":"Added. It is on the FAQs page now.";loadContent()};
+$("#dzF").onsubmit=async e=>{e.preventDefault();const f=e.target.elements,m=$("#dzM");m.className="msg";
+  const row={area:f.area.value.trim(),fee_text:f.fee.value.trim()||null,eta:f.eta.value.trim()||null,note:f.note.value.trim()||null,active:f.act.checked};
+  const r=dzEdit?await SB.from("delivery_zones").update(row).eq("id",dzEdit):await SB.from("delivery_zones").insert({...row,sort:zones.length+1});
+  if(r.error){m.className="msg e";m.textContent="Could not save. Please try again.";return}
+  const was=!!dzEdit;resetZone();m.className="msg o";m.textContent=was?"Saved.":"Added. It is on the Delivery page now.";loadContent()};
+$("#dnF").onsubmit=async e=>{e.preventDefault();const m=$("#dnM");m.className="msg";
+  const r=await SB.from("site_settings").update({delivery_note:e.target.elements.n.value.trim()||null}).eq("id",1);
+  if(r.error){m.className="msg e";m.textContent="Could not save. Please try again.";return}
+  m.className="msg o";m.textContent="Saved. The Delivery page is updated."};
 boot();
 </script>
 </body>

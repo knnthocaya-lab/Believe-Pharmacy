@@ -56,6 +56,7 @@ let gridVer=0,gridBuilt=-1;
 let prodsReady=false,prodsTried=false;
 let waProduct=null;
 let OFFER_IDS=new Set();
+let RATES={},ALLREV=[],curProduct=null;
 const badgesHTML=p=>(p.was||p.offer)?`<div class="badges">${p.was?`<span class="badge">-${p.pct}%</span>`:""}${p.offer?'<span class="badge offer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.4 6.6L21 9.3l-5 4.4 1.6 6.8L12 17l-5.6 3.5L8 13.7 3 9.3l6.6-.7z"/></svg>Special offer</span>':""}</div>`:"";
 let BANNERS=[];
 const BUDGETS=[["Any price",0,0],["Under UGX 10,000",0,10000],["Under UGX 30,000",0,30000],["Under UGX 100,000",0,100000],["Over UGX 100,000",100000,0]];
@@ -74,7 +75,7 @@ $("#chips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dat
 $("#q").oninput=draw;
 const NOIMG='<svg class="noimg" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h10l1 13H6L7 7z"/><path d="M9 7V6a3 3 0 016 0v1"/></svg>';
 const priceHTML=p=>p.p?fmt(p.p)+(p.was?`<span class="was">${fmt(p.was)}</span>`:""):"Ask us";
-const cardHTML=(p,i)=>`<div class="card" data-v="${p.id}"><div class="ph"><button class="heart" data-f="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="Save for later"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.5 1.1 4.3 2.4h.6C12.1 6.1 13.600 5 15.600 5 19 5 21.100 8.400 19.600 11.800 17.500 16.400 12 21 12 21z"/></svg></button>${badgesHTML(p)}${p.img?`<img class="${seen.has(p.thumb||p.img)?"loaded":""}" src="${esc(p.thumb||p.img)}" alt="" loading="${i<8?"eager":"lazy"}" decoding="async" onload="markSeen(this)">`:NOIMG}</div><div class="b"><small>${esc(p.c)}</small><h4><a class="pv" href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.n)}</a></h4><div class="row"><b>${priceHTML(p)}</b>${p.stock!=null&&p.stock<=0?'<small>Out of stock</small>':`<button class="btn sm" data-a="${p.id}">Add</button>`}</div></div></div>`;
+const cardHTML=(p,i)=>`<div class="card" data-v="${p.id}"><div class="ph"><button class="heart" data-f="${p.id}" aria-pressed="${isFav(p.id)}" aria-label="Save for later"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2 0 3.5 1.1 4.3 2.4h.6C12.1 6.1 13.600 5 15.600 5 19 5 21.100 8.400 19.600 11.800 17.500 16.400 12 21 12 21z"/></svg></button>${badgesHTML(p)}${p.img?`<img class="${seen.has(p.thumb||p.img)?"loaded":""}" src="${esc(p.thumb||p.img)}" alt="" loading="${i<8?"eager":"lazy"}" decoding="async" onload="markSeen(this)">`:NOIMG}</div><div class="b"><small>${esc(p.c)}</small><h4><a class="pv" href="product.html?id=${encodeURIComponent(p.id)}">${esc(p.n)}</a></h4>${p.rn?`<div class="rate">${starsHTML(p.rate)} <span>${p.rate.toFixed(1)} (${p.rn})</span></div>`:""}<div class="row"><b>${priceHTML(p)}</b>${p.stock!=null&&p.stock<=0?'<small>Out of stock</small>':`<button class="btn sm" data-a="${p.id}">Add</button>`}</div></div></div>`;
 function draw(){
   if(SB&&!prodsTried){$("#grid").innerHTML=SKEL;gridBuilt=-1;return}
   if(gridBuilt!==gridVer){
@@ -105,7 +106,8 @@ function renderProductPage(){
   ${p.d?`<h3 class="about">About this product</h3><p class="pv-d">${esc(p.d)}</p>`:""}${st?`<p class="note" style="margin-top:10px">${st}</p>`:""}
   <div class="pp-buy"><div class="qty2"><button id="qm" aria-label="Less">−</button><span id="qn">1</span><button id="qp" aria-label="More">+</button></div><button class="btn" id="qadd" ${out?"disabled":""}>Add to basket</button><button class="btn ghost" id="pfav" data-f="${p.id}" aria-pressed="${isFav(p.id)}">${isFav(p.id)?"♥ Saved":"♡ Save for later"}</button></div>
   <a class="btn ghost" href="${waUrl("Hello, I am interested in "+p.n+(p.p?" ("+fmt(p.p)+")":""))}" target="_blank" rel="noopener">Ask about this on WhatsApp</a></div></div>
-  ${rel.length?`<div class="rel"><h2>More in ${esc(p.c)}</h2><div class="grid">${rel.map(cardHTML).join("")}</div></div>`:""}`;
+  ${rel.length?`<div class="rel"><h2>More in ${esc(p.c)}</h2><div class="grid">${rel.map(cardHTML).join("")}</div></div>`:""}<div class="rev" id="revBox"></div>`;
+  curProduct=p;loadProductReviews(p);
   el.onclick=e=>{const t=e.target;
     if(t.id==="qm"){q=Math.max(1,q-1);$("#qn").textContent=q;return}
     if(t.id==="qp"){q=Math.min(99,q+1);$("#qn").textContent=q;return}
@@ -252,13 +254,13 @@ $("#authF").onsubmit=async e=>{e.preventDefault();if(!SB)return;
   $("#aGo").disabled=false;
   if(r.error){err.textContent=mode==="up"?"We could not create the account: "+r.error.message:"Email or password is incorrect. Check them and try again.";return}
   if(!r.data.session){err.textContent="Almost done. Check your email and tap the confirmation link, then sign in.";return}
-  e.target.reset();await loadUser();navUser();showAuth()};
+  e.target.reset();await loadUser();navUser();if(curProduct)loadProductReviews(curProduct);showAuth()};
 $("#acct").onclick=()=>showAuth();
 $("#trackL").onclick=e=>{e.preventDefault();showAuth("in","Sign in to see and track your orders.")};
 function applyProducts(rows){
-  P=rows.map(x=>{const on=x.sale_price!=null&&x.sale_price<x.price&&(!x.sale_ends||new Date(x.sale_ends)>new Date());const cur=on?x.sale_price:x.price;const was=on?Math.max(x.price,x.old_price||0):(x.old_price&&x.old_price>x.price?x.old_price:null);return {was,pct:was?Math.round((1-cur/was)*100):0,offer:OFFER_IDS.has(String(x.id)),id:x.id,d:x.description,n:x.name,c:x.category,p:cur,img:x.image_url,thumb:x.thumb_url,stock:x.stock}});
+  P=rows.map(x=>{const on=x.sale_price!=null&&x.sale_price<x.price&&(!x.sale_ends||new Date(x.sale_ends)>new Date());const cur=on?x.sale_price:x.price;const was=on?Math.max(x.price,x.old_price||0):(x.old_price&&x.old_price>x.price?x.old_price:null);return {was,pct:was?Math.round((1-cur/was)*100):0,offer:OFFER_IDS.has(String(x.id)),rate:(RATES[String(x.id)]||{}).avg||0,rn:(RATES[String(x.id)]||{}).n||0,id:x.id,d:x.description,n:x.name,c:x.category,p:cur,img:x.image_url,thumb:x.thumb_url,stock:x.stock}});
   gridVer++;prodsTried=true;buildChips();draw();prodsReady=true;fav=fav.filter(i=>prod(i));saveFav();
-  sync();renderProductPage();renderSaved();renderDeals();renderDealsTile();paintHearts()}
+  sync();renderProductPage();renderSaved();renderDeals();renderDealsTile();renderReviewViews();paintHearts()}
 async function refreshProducts(){
   if(!SB)return;
   const {data,error}=await SB.from("products").select("*").eq("active",true).order("category").order("name");
@@ -271,7 +273,7 @@ async function init(){
   if(cached&&cached.length)applyProducts(cached);
   // 2. ask for fresh products while the sign-in check runs
   const fresh=Promise.resolve(SB.from("products").select("*").eq("active",true).order("category").order("name"));
-  await loadUser();navUser();
+  await loadUser();navUser();if(curProduct)loadProductReviews(curProduct);
   if(PAGE==="careers")loadJobs();
   loadBanner();
   const {data,error}=await fresh;
@@ -478,3 +480,74 @@ function renderWa(){
   document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!pop.hidden){open(false);b.focus()}});
   document.addEventListener("click",e=>{if(!pop.hidden&&!e.target.closest(".wa-wrap"))open(false)});
   renderWa()})();
+
+// ===== Reviews, FAQs and delivery =====
+function fmtDate(d){return new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
+function starsHTML(v){const f=Math.round(v);return `<span class="stars" role="img" aria-label="${v} out of 5 stars">${"★".repeat(f)}<span class="off">${"★".repeat(5-f)}</span></span>`}
+function setRates(rows){RATES={};(rows||[]).forEach(r=>{RATES[String(r.product_id)]={avg:Number(r.avg),n:Number(r.n)}});P.forEach(p=>{const r=RATES[String(p.id)];p.rate=r?r.avg:0;p.rn=r?r.n:0})}
+async function loadRatings(){
+  try{const c=JSON.parse(localStorage.getItem("believe-ratings")||"null");if(c)setRates(c)}catch(e){}
+  if(!SB)return;
+  const {data,error}=await SB.from("product_ratings").select("*");
+  if(error||!data)return;
+  const s=JSON.stringify(data);let old=null;try{old=localStorage.getItem("believe-ratings")}catch(e){}
+  if(s!==old){try{localStorage.setItem("believe-ratings",s)}catch(e){}setRates(data);if(prodsTried)refreshViews()}}
+function reviewCard(r,withProduct){
+  const pr=withProduct?prod(r.product_id):null;
+  return `<article class="rc"><div class="rch">${starsHTML(r.rating)} <b>${esc(r.name||"Customer")}</b>${r.verified?' <span class="vbadge">Verified purchase</span>':""}</div>${pr?`<a class="rcp" href="product.html?id=${encodeURIComponent(pr.id)}">${esc(pr.n)}</a>`:""}${r.comment?`<p>${esc(r.comment)}</p>`:""}<div class="note">${fmtDate(r.created_at)}</div></article>`}
+async function loadProductReviews(p){
+  const box=document.getElementById("revBox");if(!box||!SB)return;
+  const {data,error}=await SB.from("reviews").select("*").eq("product_id",p.id).order("created_at",{ascending:false});
+  if(error){box.innerHTML="";return}
+  const ok=data.filter(r=>r.status==="approved"),mine=cur?data.find(r=>r.user_id===cur.id):null,n=ok.length,avg=n?ok.reduce((s,r)=>s+r.rating,0)/n:0;
+  const pick=[1,2,3,4,5].map(i=>`<button type="button" data-r="${i}" aria-pressed="false" aria-label="${i} star${i>1?"s":""}">★</button>`).join("");
+  box.innerHTML="<h2>Customer reviews</h2>"+
+    (n?`<div class="rsum">${starsHTML(avg)} <b>${avg.toFixed(1)}</b> <span class="note">${n} review${n===1?"":"s"}</span></div>`:'<p class="note">No reviews yet. Be the first to share your experience.</p>')+
+    `<div class="rlist">${ok.map(r=>reviewCard(r)).join("")}</div>`+
+    (mine?`<p class="note rmine">You reviewed this product${mine.status==="pending"?". It will appear after our team approves it.":mine.status==="hidden"?". It is not being shown.":"."}</p>`
+     :cur?`<form class="rform" id="revF"><h3>Write a review</h3><div class="rpick" role="group" aria-label="Your rating">${pick}</div><label>Your review (optional)<textarea name="c" maxlength="800" rows="3" placeholder="What did you think of it?"></textarea></label><div class="err" id="revE" role="alert"></div><button class="btn" id="revGo" type="submit">Submit review</button><p class="note">Reviews appear after our team approves them.</p></form>`
+     :'<button class="btn ghost" id="revSign" type="button" style="margin-top:16px">Sign in to write a review</button>');
+  const sg=box.querySelector("#revSign");if(sg)sg.onclick=()=>showAuth("in","Sign in to write a review.");
+  const f=box.querySelector("#revF");
+  if(f){
+    let rating=0;
+    f.querySelector(".rpick").onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;rating=+b.dataset.r;f.querySelectorAll(".rpick button").forEach(x=>{x.classList.toggle("on",+x.dataset.r<=rating);x.setAttribute("aria-pressed",String(+x.dataset.r===rating))})};
+    f.onsubmit=async e=>{e.preventDefault();const er=f.querySelector("#revE");er.textContent="";
+      if(!rating){er.textContent="Please choose a star rating.";return}
+      const go=f.querySelector("#revGo");go.disabled=true;
+      const {error:err}=await SB.from("reviews").insert({product_id:p.id,user_id:cur.id,rating,comment:(f.elements.c.value||"").trim()||null});
+      if(err){er.textContent=err.code==="23505"?"You have already reviewed this product.":"We could not save your review. Please try again.";go.disabled=false;return}
+      loadProductReviews(p)}}}
+async function loadAllReviews(){
+  if(!document.getElementById("revList")&&!document.getElementById("revSec"))return;
+  if(!SB)return;
+  const {data,error}=await SB.from("reviews").select("*").eq("status","approved").order("created_at",{ascending:false}).limit(60);
+  if(error)return;ALLREV=data;renderReviewViews()}
+function renderReviewViews(){
+  const list=document.getElementById("revList");
+  if(list)list.innerHTML=ALLREV.length?ALLREV.map(r=>reviewCard(r,true)).join(""):'<p class="empty" style="grid-column:1/-1">No reviews yet. Open any product and be the first to share your experience.</p>';
+  const sec=document.getElementById("revSec");
+  if(sec){const top=ALLREV.filter(r=>r.rating>=4&&r.comment).slice(0,3);sec.hidden=!top.length;const g=sec.querySelector(".revgrid");if(g)g.innerHTML=top.map(r=>reviewCard(r,true)).join("")}}
+async function loadFaqs(){
+  const el=document.getElementById("faqList");if(!el)return;
+  let rows=[];try{rows=JSON.parse(localStorage.getItem("believe-faqs")||"[]")}catch(e){}
+  const paint=()=>{el.innerHTML=rows.length?rows.map(f=>`<details class="fq"><summary>${esc(f.question)}</summary><p>${esc(f.answer)}</p></details>`).join(""):'<p class="note">Questions and answers will appear here soon. Message us on WhatsApp in the meantime.</p>'};
+  if(rows.length)paint();
+  const wa=document.getElementById("faqWa");if(wa)wa.href=waUrl("Hello BELIEVE Pharmacy, I have a question.");
+  if(!SB){paint();return}
+  const {data,error}=await SB.from("faqs").select("*").eq("active",true).order("sort").order("id");
+  if(error||!data){paint();return}
+  const s=JSON.stringify(data);if(s!==JSON.stringify(rows)||!rows.length){rows=data;try{localStorage.setItem("believe-faqs",s)}catch(e){}paint()}}
+async function loadDelivery(){
+  const el=document.getElementById("dzList");if(!el)return;
+  const br=document.getElementById("dzBranches");
+  if(br)br.innerHTML=BRANCHES.map(b=>`<p><b>${esc(b.name)}</b><br>${esc(b.address)}<br><a href="${esc(b.map||"#")}" target="_blank" rel="noopener" style="color:var(--p)">Get directions</a></p>`).join("");
+  const wa=document.getElementById("dzWa");if(wa)wa.href=waUrl("Hello BELIEVE Pharmacy, I have a question about delivery.");
+  const none='<p class="note">Delivery areas and fees will be listed here soon. Message us on WhatsApp to ask.</p>';
+  if(!SB){el.innerHTML=none;return}
+  const [z,s]=await Promise.all([SB.from("delivery_zones").select("*").eq("active",true).order("sort").order("id"),SB.from("site_settings").select("delivery_note").eq("id",1).maybeSingle()]);
+  const note=s&&s.data&&s.data.delivery_note;
+  document.getElementById("dzNote").innerHTML=note?`<div class="dznote">${esc(note)}</div>`:"";
+  const rows=(z&&z.data)||[];
+  el.innerHTML=rows.length?`<div class="dztable"><div class="dzh"><span>Area</span><span>Delivery fee</span><span>Usual time</span></div>${rows.map(r=>`<div class="dzr"><span><b>${esc(r.area)}</b>${r.note?`<small>${esc(r.note)}</small>`:""}</span><span>${esc(r.fee_text||"Ask us")}</span><span>${esc(r.eta||"Ask us")}</span></div>`).join("")}</div>`:none}
+loadRatings();loadAllReviews();loadFaqs();loadDelivery();
